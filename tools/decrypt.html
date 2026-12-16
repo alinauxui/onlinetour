@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Открыть документы клиентов — Onlinetour.kg</title>
+<meta name="robots" content="noindex">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src blob:; connect-src 'none'; object-src 'none'; base-uri 'none'">
+<style>
+body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;max-width:760px;margin:0 auto;padding:24px 18px;color:#17323a;line-height:1.55}
+h1{font-size:1.5rem}
+.box{background:#f7f1e8;border-radius:14px;padding:16px 18px;margin:16px 0}
+label{display:block;font-weight:700;margin:12px 0 4px}
+input[type=password]{width:100%;padding:10px 12px;font-size:1rem;border:1.5px solid #e6ddd0;border-radius:10px;box-sizing:border-box}
+button{margin-top:14px;padding:12px 22px;font-size:1rem;font-weight:700;border:0;border-radius:999px;background:#0e6e73;color:#fff;cursor:pointer}
+#drop{border:2px dashed #13a3a0;border-radius:14px;padding:30px;text-align:center;margin-top:12px}
+#drop.over{background:#e4f6ee}
+li{margin:6px 0}
+.err{color:#a1311a}
+</style>
+</head>
+<body>
+<h1>📂 Открыть документы клиентов</h1>
+<p>Страница работает на этом компьютере. Файлы и пароль никуда не отправляются (странице запрещено соединяться с интернетом).</p>
+
+<section id="step1" class="box">
+  <strong>1. Откройте ключ</strong>
+  <label for="key">Файл закрытого ключа (onlinetour-private-key-….json)</label>
+  <input id="key" type="file" accept=".json,application/json">
+  <label for="pw">Пароль ключа</label>
+  <input id="pw" type="password" autocomplete="current-password">
+  <button id="unlock" type="button">Открыть ключ</button>
+  <p id="kmsg"></p>
+</section>
+
+<section id="step2" class="box" hidden>
+  <strong>2. Выберите или перетащите файлы .otenc</strong>
+  <p>Скачайте их из папки договора на Google Диске (ссылка в Google Таблице, лист «Поступления»). Расшифрованные файлы сохранятся в «Загрузки» с исходными именами. Анкета клиента покажется прямо здесь.</p>
+  <input id="files" type="file" accept=".otenc" multiple>
+  <div id="drop">Перетащите файлы сюда</div>
+  <ul id="list"></ul>
+  <p><small>После работы закройте вкладку: ключ хранится только в ней. Расшифрованные паспорта не пересылайте в чаты и удалите после бронирования.</small></p>
+</section>
+
+<script src="../js/secure-upload.js"></script>
+<script>
+(function () {
+  var privateKey = null;
+  var kmsg = document.getElementById('kmsg'), list = document.getElementById('list');
+
+  document.getElementById('unlock').addEventListener('click', function () {
+    var file = document.getElementById('key').files[0];
+    var pw = document.getElementById('pw').value;
+    if (!file || !pw) { kmsg.textContent = 'Выберите файл ключа и введите пароль.'; return; }
+    kmsg.textContent = 'Проверяем…';
+    file.text().then(function (t) { return OTCrypto.openPrivateKey(t, pw); }).then(function (k) {
+      privateKey = k;
+      document.getElementById('pw').value = '';
+      document.getElementById('step1').hidden = true;
+      document.getElementById('step2').hidden = false;
+    }).catch(function (e) {
+      kmsg.textContent = e.message === 'bad_password' ? 'Неверный пароль.' : 'Это не файл ключа Onlinetour.';
+    });
+  });
+
+  function handle(files) {
+    Array.prototype.forEach.call(files, function (f) {
+      var li = document.createElement('li');
+      li.textContent = f.name + ': расшифровываем…';
+      list.appendChild(li);
+      f.arrayBuffer().then(function (buf) { return OTCrypto.decryptBytes(privateKey, buf); }).then(function (r) {
+        var blob = new Blob([r.bytes], { type: r.meta.type || 'application/octet-stream' });
+        var a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = r.meta.name || f.name.replace(/\.otenc$/, '');
+        a.textContent = a.download;
+        li.textContent = '✓ ' + f.name + ' → ';
+        li.appendChild(a);
+        if (/json/.test(r.meta.type || '')) {
+          // Анкета клиента: показываем текстом, без скачивания
+          var pre = document.createElement('pre');
+          pre.style.cssText = 'white-space:pre-wrap;background:#fff;padding:10px;border-radius:10px;font-size:13px';
+          try { pre.textContent = JSON.stringify(JSON.parse(new TextDecoder().decode(r.bytes)), null, 2); } catch (x) { pre.textContent = new TextDecoder().decode(r.bytes); }
+          li.appendChild(pre);
+        } else {
+          a.click();
+        }
+      }).catch(function () {
+        li.className = 'err';
+        li.textContent = '✗ ' + f.name + ': не удалось открыть. Возможно, файл зашифрован другим ключом или повреждён.';
+      });
+    });
+  }
+  document.getElementById('files').addEventListener('change', function (e) { handle(e.target.files); e.target.value = ''; });
+  var drop = document.getElementById('drop');
+  drop.addEventListener('dragover', function (e) { e.preventDefault(); drop.classList.add('over'); });
+  drop.addEventListener('dragleave', function () { drop.classList.remove('over'); });
+  drop.addEventListener('drop', function (e) { e.preventDefault(); drop.classList.remove('over'); if (privateKey) handle(e.dataTransfer.files); });
+})();
+</script>
+</body>
+</html>

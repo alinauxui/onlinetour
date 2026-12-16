@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Создать ключ шифрования — Onlinetour.kg</title>
+<meta name="robots" content="noindex">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; object-src 'none'; base-uri 'none'">
+<style>
+body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;max-width:760px;margin:0 auto;padding:24px 18px;color:#17323a;line-height:1.55}
+h1{font-size:1.5rem}
+.box{background:#f7f1e8;border-radius:14px;padding:16px 18px;margin:16px 0}
+.warn{background:#ffece7;color:#7a2512}
+label{display:block;font-weight:700;margin:12px 0 4px}
+input{width:100%;padding:10px 12px;font-size:1rem;border:1.5px solid #e6ddd0;border-radius:10px;box-sizing:border-box}
+button{margin-top:14px;padding:12px 22px;font-size:1rem;font-weight:700;border:0;border-radius:999px;background:#0e6e73;color:#fff;cursor:pointer}
+button:disabled{opacity:.6}
+textarea{width:100%;min-height:150px;font:12px/1.4 monospace;box-sizing:border-box;padding:10px;border-radius:10px;border:1.5px solid #e6ddd0}
+code{background:#eee;padding:1px 5px;border-radius:4px}
+</style>
+</head>
+<body>
+<h1>🔐 Создать ключ шифрования документов</h1>
+<p>Страница работает прямо на этом компьютере. Ключ и пароль никуда не отправляются (сайту даже запрещено соединяться с интернетом на этой странице).</p>
+<div class="box warn">
+  <strong>Делается один раз.</strong> Если создать новый ключ, старые файлы можно будет открыть только старым ключом.
+  Храните файл ключа и пароль так, чтобы их нельзя было потерять: без них присланные документы не открыть.
+</div>
+
+<form id="f">
+  <label for="p1">Придумайте пароль (не меньше 12 символов)</label>
+  <input id="p1" type="password" autocomplete="new-password" minlength="12" required>
+  <label for="p2">Повторите пароль</label>
+  <input id="p2" type="password" autocomplete="new-password" required>
+  <button id="go" type="submit">Создать ключ</button>
+  <p id="msg"></p>
+</form>
+
+<div id="out" hidden>
+  <div class="box">
+    <strong>Шаг 1. Сохраните закрытый ключ.</strong> Файл <code id="fname"></code> уже скачан.
+    Положите его в надёжное место (например, на флешку в сейфе и в менеджер паролей).
+    Никому не пересылайте и не загружайте на сайт, в GitHub или в чаты.
+  </div>
+  <div class="box">
+    <strong>Шаг 2. Вставьте открытый ключ на сайт.</strong>
+    На GitHub откройте <code>index.html</code> → карандаш (Edit) → найдите <code>uploadKey: ''</code> и вставьте текст ниже между кавычками:
+    <code>uploadKey: '{"kty":"RSA",…}'</code>. Нажмите Commit changes. Открытый ключ не секретный, его можно публиковать.
+    <textarea id="pub" readonly></textarea>
+    <button type="button" id="copy">Скопировать</button>
+  </div>
+  <div class="box">
+    Отпечаток ключа: <strong id="kid"></strong>. Он записывается в Google Таблицу (лист «Поступления»,
+    колонка «Ключ шифрования»), так вы поймёте, каким ключом зашифрованы файлы.
+  </div>
+</div>
+
+<script src="../js/secure-upload.js"></script>
+<script>
+(function () {
+  var f = document.getElementById('f'), msg = document.getElementById('msg');
+  if (!window.crypto || !crypto.subtle) {
+    msg.textContent = 'Браузер не поддерживает шифрование. Откройте страницу в свежем Chrome, Edge или Firefox.';
+  }
+  f.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var a = document.getElementById('p1').value, b = document.getElementById('p2').value;
+    if (a.length < 12) { msg.textContent = 'Пароль слишком короткий: нужно не меньше 12 символов.'; return; }
+    if (a !== b) { msg.textContent = 'Пароли не совпадают.'; return; }
+    var btn = document.getElementById('go');
+    btn.disabled = true; msg.textContent = 'Создаём ключ, это займёт несколько секунд…';
+    OTCrypto.generateKeyPair(a).then(function (r) {
+      var name = 'onlinetour-private-key-' + r.keyId + '.json';
+      var blob = new Blob([JSON.stringify(r.privateFile, null, 2)], { type: 'application/json' });
+      var link = document.createElement('a');
+      link.href = URL.createObjectURL(blob); link.download = name;
+      document.body.appendChild(link); link.click(); link.remove();
+      document.getElementById('fname').textContent = name;
+      document.getElementById('pub').value = JSON.stringify(r.publicJwk);
+      document.getElementById('kid').textContent = r.keyId;
+      document.getElementById('out').hidden = false;
+      f.hidden = true;
+    }).catch(function (err) {
+      msg.textContent = 'Не получилось: ' + err.message; btn.disabled = false;
+    });
+  });
+  document.getElementById('copy').addEventListener('click', function () {
+    var t = document.getElementById('pub'); t.select();
+    (navigator.clipboard ? navigator.clipboard.writeText(t.value) : Promise.reject()).then(
+      function () { document.getElementById('copy').textContent = 'Скопировано ✓'; },
+      function () { document.execCommand('copy'); });
+  });
+})();
+</script>
+</body>
+</html>

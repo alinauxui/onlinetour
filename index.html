@@ -6,6 +6,10 @@
 <title>ONLINETOUR.KG — туры из Бишкека, Алматы и Ташкента, рассрочка до 24 месяцев</title>
 <meta name="description" id="metaDesc" content="Турагентство ONLINETOUR.KG (ОсОО «АйСултан») в Бишкеке: горящие туры с вылетом из Бишкека, Алматы и Ташкента, рассрочка до 24 месяцев, помощь с визами, официальный договор. Офис на ул. Исы Ахунбаева, 109.">
 <meta name="theme-color" content="#FFD500">
+<!-- БЕЗОПАСНОСТЬ: страница может загружать скрипты только с этого сайта (библиотеки лежат в vendor/),
+     а отправлять данные только в Google Apps Script. Если добавляете новый внешний сервис, впишите его сюда. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net; font-src 'self' data: https://fonts.gstatic.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https:; media-src 'self' https:; connect-src 'self' https://script.google.com https://script.googleusercontent.com; frame-src https://maps.google.com https://www.google.com https://www.youtube.com https://www.youtube-nocookie.com https://player.vimeo.com https://drive.google.com; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <!-- АДРЕС САЙТА: после переезда на домен замените https://alinauxui.github.io/onlinetour/ на https://onlinetour.kg/ в 4 строках ниже -->
 <link rel="canonical" href="https://alinauxui.github.io/onlinetour/">
 <meta property="og:url" content="https://alinauxui.github.io/onlinetour/">
@@ -290,6 +294,17 @@ html{scroll-behavior:smooth;scroll-padding-top:84px;-webkit-text-size-adjust:100
 #ot .rates.wrap-v td:last-child{word-break:break-all}
 #ot .pay-ok{color:#178a3a}
 #ot .pay-wait{color:#c46a00}
+#ot .hp{position:absolute!important;left:-9999px;width:1px;height:1px;opacity:0}
+#ot .seg{display:flex;gap:8px;flex-wrap:wrap;margin:22px 0 4px}
+#ot .segb{flex:1 1 220px;display:flex;align-items:center;justify-content:center;gap:8px;min-height:52px;padding:10px 16px;border-radius:16px;border:2px solid var(--line);background:#fff;font:700 15px/1.2 inherit;font-family:inherit;color:#171717;cursor:pointer}
+#ot .segb[aria-pressed="true"]{border-color:#171717;background:var(--g)}
+#ot .fin{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:16px 0}
+#ot .fin div{background:var(--g);border-radius:16px;padding:12px 14px}
+#ot .fin b{display:block;font-size:19px}
+#ot .fin span{font-size:13px;color:var(--mu)}
+#ot .fin .rest b{color:#b3261e}
+#ot .bar{height:10px;border-radius:99px;background:#e7e8ea;overflow:hidden;margin-top:6px}
+#ot .bar i{display:block;height:100%;background:#178a3a;border-radius:99px}
 #ot .vvideo{aspect-ratio:9/16;max-width:240px;width:100%;border-radius:24px;background:linear-gradient(160deg,#1769C2,#0d3f78);color:#fff;display:grid;place-items:center;text-align:center;padding:20px;margin:0 auto;position:relative;overflow:hidden}
 #ot .vvideo iframe,#ot .vvideo video{position:absolute;inset:0;width:100%;height:100%;border:0}
 #ot .play{width:70px;height:70px;border-radius:50%;background:#fff;color:#171717;display:grid;place-items:center;font-size:30px;margin:0 auto 10px}
@@ -741,9 +756,40 @@ html{scroll-behavior:smooth;scroll-padding-top:84px;-webkit-text-size-adjust:100
   <h2 class="h2" data-i="my_c">Мой договор</h2>
   <p class="lead" style="margin-bottom:24px" data-i="ct_l">Введите номер договора, который прислал менеджер, — мы покажем условия вашего тура и поможем заполнить договор.</p>
   <div class="panel">
-   <div class="fields"><div><label for="cNum" data-i="c_num">Номер договора</label><input class="inp" id="cNum" placeholder="OT-XXXXXX" autocomplete="off" autocapitalize="characters"></div></div>
+   <div class="fields"><div><label for="cNum" data-i="c_num">Номер договора</label><input class="inp" id="cNum" data-num placeholder="OT-XXXXXX" autocomplete="off" autocapitalize="characters"></div><div><label for="cCode" data-i="c_code">Код клиента</label><input class="inp" id="cCode" data-code placeholder="6 цифр" inputmode="numeric" maxlength="6" autocomplete="off"></div></div>
+   <p class="tiny" style="margin:10px 0 0" data-i="code_note">Номер и код присылает менеджер. Код нужен, чтобы ваш договор не увидел никто другой.</p>
+   <div class="note info hidden" id="encBadge" data-i="enc_badge">🔒 Документы и данные шифруются прямо на вашем телефоне до отправки. Открыть их может только агентство.</div>
+   <input class="hp" id="hpField" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
    <p class="tiny" style="margin:10px 0 0" data-i="ru_note"></p>
    <div id="cTour" aria-live="polite" style="margin-top:14px;overflow-x:auto"></div>
+   <div class="seg" role="group" aria-label="Способ оформления">
+    <button type="button" class="segb" data-mode="online" aria-pressed="true"><i class="ti ti-device-mobile" aria-hidden="true"></i><span data-i="m_online">Заполнить онлайн</span></button>
+    <button type="button" class="segb" data-mode="paper" aria-pressed="false"><i class="ti ti-file-word" aria-hidden="true"></i><span data-i="m_paper">Скачать Word и загрузить скан</span></button>
+   </div>
+   <div id="paperMode" class="hidden">
+    <div class="ctitle" data-i="pp1">1. Скачайте договор</div>
+    <p class="tiny" style="margin:0 0 10px" data-i="pp_dl_note">В скачанный договор сразу впишутся ваш номер договора, код клиента и условия тура.</p>
+    <button class="btn btn-o" type="button" id="pDocx"><i class="ti ti-download" aria-hidden="true"></i><span data-i="pp_dl">Скачать мой договор (Word)</span></button>
+    <div class="note hidden" id="pDocxMsg" aria-live="polite"></div>
+    <ol class="steps" style="margin-top:14px"><li data-i="pp_s1">Впишите номер договора, своё ФИО, паспортные данные и телефон (в Word или ручкой на распечатке).</li><li data-i="pp_s2">Проверьте имена туристов: они должны совпадать с загранпаспортами.</li><li data-i="pp_s3">Подпишите и сфотографируйте или отсканируйте все страницы.</li></ol>
+    <div class="ctitle" data-i="pp2">2. Загрузите подписанный договор и документы</div>
+    <div class="fields">
+     <div><label for="pName" data-i="pp_name">Фамилия и имя</label><input class="inp" id="pName" autocomplete="name"></div>
+     <div><label for="pPhone">Телефон</label><input class="inp" id="pPhone" type="tel" inputmode="tel" value="+996 " autocomplete="tel"></div>
+    </div>
+    <label class="drop" style="margin-top:16px"><i class="ti ti-file-check" aria-hidden="true"></i><span data-i="pp_ct">Подписанный договор</span>
+     <small style="font-weight:500;color:var(--mu)" data-i="pp_cts">PDF или фото всех страниц. Можно выбрать несколько файлов.</small>
+     <input type="file" id="pContract" accept="image/*,application/pdf" multiple></label>
+    <ul class="files" id="pContractList"></ul>
+    <label class="drop" style="margin-top:14px"><i class="ti ti-id" aria-hidden="true"></i><span data-i="pp_docs">Паспорта туристов и другие документы</span>
+     <small style="font-weight:500;color:var(--mu)" data-i="pp_docss">Фото разворота загранпаспорта каждого туриста, при необходимости — свидетельство о рождении.</small>
+     <input type="file" id="pDocs" accept="image/*,application/pdf" multiple></label>
+    <ul class="files" id="pDocsList"></ul>
+    <label class="check"><input type="checkbox" id="pAgree"><span data-i="agree2">Я согласен(на) на обработку персональных данных по <a href="privacy.html">политике конфиденциальности</a></span></label>
+    <button class="btn btn-y" id="pSend" type="button" style="width:100%"><i class="ti ti-lock" aria-hidden="true"></i><span data-i="pp_send">Зашифровать и отправить</span></button>
+    <div class="note hidden" id="pMsg" aria-live="polite"></div>
+   </div>
+   <div id="onlineMode">
    <div class="ctitle" data-i="ct1">1. Данные заказчика</div>
    <div class="note info" data-i="ct_note"><b>Зачем фото паспорта?</b> Только чтобы не переписывать данные вручную. Фото уходит в агентство вместе с договором — туроператору оно нужно для брони. <b>Не хотите загружать?</b> Заполните поля сами, пришлите данные менеджеру в WhatsApp или подпишите договор у нас в офисе.</div>
    <label class="drop"><i class="ti ti-camera" aria-hidden="true"></i><span data-i="drop_t">Сфотографировать или загрузить паспорт</span>
@@ -780,16 +826,23 @@ html{scroll-behavior:smooth;scroll-padding-top:84px;-webkit-text-size-adjust:100
     <button class="btn btn-wa" id="cShare" type="button" style="flex:1 1 200px"><i class="ti ti-brand-whatsapp" aria-hidden="true"></i><span data-i="c_share">Отправить в WhatsApp</span></button>
    </div>
    <div class="doc hidden" id="cDoc" lang="ru"></div>
+   </div>
   </div>
   <div class="panel" style="margin-top:22px" id="payPanel">
    <h3 class="ctitle" style="margin-top:0" data-i="rp_h">Оплата и квитанции</h3>
    <p class="tiny" style="margin:0 0 16px" data-i="rp_l">Прикрепляйте квитанцию после каждой оплаты — так менеджер быстрее её подтвердит. Ниже видно, какие оплаты уже получены и какие квитанции вы отправили.</p>
-   <div class="fields"><div><label for="rNum" data-i="c_num">Номер договора</label><input class="inp" id="rNum" placeholder="OT-XXXXXX" autocomplete="off" autocapitalize="characters"></div></div>
+   <div class="fields"><div><label for="rNum" data-i="c_num">Номер договора</label><input class="inp" id="rNum" data-num placeholder="OT-XXXXXX" autocomplete="off" autocapitalize="characters"></div><div><label for="rCode" data-i="c_code">Код клиента</label><input class="inp" id="rCode" data-code placeholder="6 цифр" inputmode="numeric" maxlength="6" autocomplete="off"></div></div>
    <div id="rPays" aria-live="polite" style="margin-top:14px;overflow-x:auto"></div>
    <label class="drop" style="margin-top:18px"><i class="ti ti-receipt" aria-hidden="true"></i><span data-i="rc_t">Прикрепить квитанции об оплате</span>
     <small style="font-weight:500;color:var(--mu)" data-i="rc_s">Фото или PDF, до 10 МБ каждый. Можно выбрать несколько файлов сразу.</small>
     <input type="file" id="rFile" accept="image/*,application/pdf" multiple=""></label>
    <ul class="files" id="rList"></ul>
+   <div class="fields" style="margin-top:14px">
+    <div><label for="rAmount" data-i="r_amount">Сумма оплаты</label><input class="inp" id="rAmount" type="number" inputmode="decimal" min="0" step="any"></div>
+    <div><label for="rCur" data-i="r_cur">Валюта</label><select class="inp" id="rCur"><option value="USD">USD</option><option value="EUR">EUR</option><option value="KGS">сом</option></select></div>
+    <div><label for="rDate" data-i="r_date">Дата оплаты</label><input class="inp" id="rDate" type="date"></div>
+   </div>
+   <label class="check"><input type="checkbox" id="rAgree"><span data-i="agree2">Я согласен(на) на обработку персональных данных по <a href="privacy.html">политике конфиденциальности</a></span></label>
    <button class="btn btn-y" id="rSend" type="button" style="margin-top:14px;width:100%"><i class="ti ti-send" aria-hidden="true"></i><span data-i="rc_btn">Отправить квитанции</span></button>
    <div class="note hidden" id="rMsg" aria-live="polite"></div>
    <details class="acc" style="border:1px solid var(--line);box-shadow:none">
@@ -818,7 +871,8 @@ html{scroll-behavior:smooth;scroll-padding-top:84px;-webkit-text-size-adjust:100
   <div class="panel" style="max-width:900px;margin-top:20px">
    <label class="fl" for="tNum" data-i="c_num">Номер договора</label>
    <div style="display:flex;gap:12px;flex-wrap:wrap">
-    <input class="inp" id="tNum" placeholder="OT-XXXXXX" style="flex:1 1 220px;width:auto" autocapitalize="characters">
+    <input class="inp" id="tNum" data-num placeholder="OT-XXXXXX" style="flex:1 1 200px;width:auto" autocapitalize="characters" aria-label="Номер договора">
+    <input class="inp" id="tCode" data-code placeholder="Код, 6 цифр" data-ia="placeholder:code_ph" inputmode="numeric" maxlength="6" style="flex:1 1 140px;width:auto" aria-label="Код клиента" autocomplete="off">
     <button class="btn btn-d" id="tFind" style="flex:0 1 auto"><span data-i="find">Найти</span> <i class="ti ti-arrow-right" aria-hidden="true"></i></button>
    </div>
    <p style="color:var(--mu);font-size:15px;margin:10px 0 0" data-i="trip_p">Не находится договор? Напишите в WhatsApp: <a href="#" data-wa="Здравствуйте! Не могу найти свой договор на сайте.">+996 559 494 962</a>.</p>
@@ -878,6 +932,7 @@ html{scroll-behavior:smooth;scroll-padding-top:84px;-webkit-text-size-adjust:100
 </div>
 <div id="memo-print"></div>
 </div>
+<script src="js/secure-upload.js"></script>
 <script>
 const KY = {
   hb_l:'Өтүнмө калтыруу', close:'Жабуу', logo_al:'ONLINETOUR.KG — башкы бетке', menu_al:'Негизги меню',
@@ -991,6 +1046,10 @@ const KY = {
 const CFG = {
   whatsapp: '996559494962',
   appsScriptUrl: '',
+  // Открытый ключ шифрования документов (текст из tools/keygen.html, начинается с {"kty":"RSA").
+  // Пока пусто, сайт не принимает документы онлайн и просит прислать их в WhatsApp или принести в офис.
+  // Закрытый ключ сюда НИКОГДА не вставлять.
+  uploadKey: '',
   hotGroupUrl: '',
   heroLine: {ru:'Турагентство в Бишкеке · туры от 1 000 € за человека', ky:'Бишкектеги туристтик агенттик · турлар бир кишиге 1 000 €-дон баштап'},
   aboutVideo: '',
@@ -1044,6 +1103,73 @@ const GET = [
   ['ti-beach','Сопровождение во время отдыха','Остаёмся на связи, пока вы отдыхаете','Эс алуу учурунда коштоо','Эс алып жатканыңызда байланышта болобуз'],
   ['ti-route','Полный маршрут тура','Составляем подробный маршрут поездки','Турдун толук маршруту','Саякаттын толук маршрутун түзүп беребиз']
 ];
+/* ---------- Договор: номер + код, шифрование ---------- */
+Object.assign(KY, {
+  c_code:'Кардардын коду', code_ph:'Код, 6 сан',
+  code_note:'Номерди жана кодду менеджер жөнөтөт. Код сиздин келишимиңизди башка эч ким көрбөшү үчүн керек.',
+  enc_badge:'🔒 Документтер жана маалыматтар жөнөтүүдөн мурун телефонуңузда шифрленет. Аларды агенттик гана ача алат.',
+  m_online:'Онлайн толтуруу', m_paper:'Word жүктөп, скан жүктөө',
+  pp1:'1. Келишимди жүктөп алыңыз', pp_dl:'Менин келишимимди жүктөө (Word)',
+  pp_s1:'Келишимдин номерин, аты-жөнүңүздү, паспорт маалыматтарын жана телефонуңузду жазыңыз (Word же басылган барагына калем менен).',
+  pp_s2:'Туристтердин аттарын текшериңиз: эл аралык паспорттогудай болушу керек.',
+  pp_s3:'Кол коюп, бардык барактарын сүрөткө тартыңыз же сканерлеңиз.',
+  pp2:'2. Кол коюлган келишимди жана документтерди жүктөңүз', pp_name:'Фамилиясы жана аты',
+  pp_ct:'Кол коюлган келишим', pp_cts:'PDF же бардык барактардын сүрөтү. Бир нече файл тандасаңыз болот.',
+  pp_docs:'Туристтердин паспорттору жана башка документтер', pp_docss:'Ар бир туристтин эл аралык паспортунун сүрөтү, керек болсо — туулгандыгы тууралуу күбөлүк.',
+  pp_send:'Шифрлеп жөнөтүү', pp_dl_note:'Жүктөлгөн келишимге келишимдин номери, кардардын коду жана турдун шарттары дароо жазылат.', r_amount:'Төлөмдүн суммасы', r_cur:'Валюта', r_date:'Төлөм күнү'
+});
+/* Номер и код вводятся один раз: все поля номера (data-num) и кода (data-code) синхронизируются */
+const numInputs = [...document.querySelectorAll('[data-num]')], codeInputs = [...document.querySelectorAll('[data-code]')];
+function creds(){ return {n: (numInputs.find(i => i.value.trim()) || {value:''}).value.trim().toUpperCase().replace(/\s/g,''), code: (codeInputs.find(i => i.value.trim()) || {value:''}).value.replace(/\D/g,'')}; }
+function syncInputs(list, src){ list.forEach(i => { if(i !== src) i.value = src.value; }); }
+numInputs.forEach(i => i.addEventListener('input', () => { syncInputs(numInputs, i); statusCache = {}; }));
+codeInputs.forEach(i => i.addEventListener('input', () => { i.value = i.value.replace(/\D/g,'').slice(0,6); syncInputs(codeInputs, i); statusCache = {}; }));
+/* Статус договора с сервера (один запрос на пару номер+код) */
+let statusCache = {};
+async function fetchStatus(){
+  const {n, code} = creds();
+  if(!n || code.length !== 6) return {ok:false, error:'need_code'};
+  const key = n + '|' + code;
+  if(!statusCache[key]) statusCache[key] = fetch(CFG.appsScriptUrl + '?contract=' + encodeURIComponent(n) + '&code=' + encodeURIComponent(code)).then(r => r.json()).catch(e => { delete statusCache[key]; throw e; });
+  return statusCache[key];
+}
+function statusError(d){
+  if(d.error === 'need_code') return L('Введите номер договора и 6-значный код от менеджера.','Келишимдин номерин жана менеджерден келген 6 сандуу кодду жазыңыз.');
+  if(d.error === 'locked') return L('Слишком много неверных попыток. Попробуйте через 15 минут или напишите менеджеру.','Өтө көп туура эмес аракет. 15 мүнөттөн кийин кайталаңыз же менеджерге жазыңыз.');
+  if(d.error === 'busy') return L('Сервис сейчас перегружен. Попробуйте через минуту.','Кызмат азыр бош эмес. Бир мүнөттөн кийин кайталаңыз.');
+  return L('Не нашли договор с таким номером и кодом. Проверьте их или напишите менеджеру в WhatsApp: +996 559 494 962.','Мындай номер жана код менен келишим табылган жок. Текшериңиз же менеджерге WhatsApp аркылуу жазыңыз: +996 559 494 962.');
+}
+function sendError(err){
+  const c = err && (err.code || err.message);
+  if(c === 'no_key') return L('Онлайн-отправку документов мы ещё подключаем. Пришлите их менеджеру в WhatsApp или принесите в офис.','Документтерди онлайн жөнөтүүнү азыр туташтырып жатабыз. Аларды менеджерге WhatsApp аркылуу жөнөтүңүз же кеңсеге алып келиңиз.');
+  if(c === 'not_found' || c === 'locked') return statusError({error:c});
+  if(c === 'too_big' || c === 'file_too_big' || c === 'local_too_big') return L('Файлы слишком большие. Отправьте их в несколько приёмов (до 25 МБ за раз) или пришлите в WhatsApp.','Файлдар өтө чоң. Аларды бир нече жолу жөнөтүңүз (бир жолу 25 МБга чейин) же WhatsApp аркылуу жөнөтүңүз.');
+  if(c === 'bad_amount') return L('Укажите сумму оплаты.','Төлөмдүн суммасын жазыңыз.');
+  return L('Не получилось отправить. Проверьте интернет и попробуйте ещё раз или пришлите файлы менеджеру в WhatsApp: +996 559 494 962.','Жөнөтүлгөн жок. Интернетти текшерип, кайра аракет кылыңыз же файлдарды менеджерге WhatsApp аркылуу жөнөтүңүз: +996 559 494 962.');
+}
+/* Шифрование: открытый ключ агентства в CFG.uploadKey. Без ключа документы не отправляются вовсе. */
+let pubKeyP = null, keyIdP = null;
+function uploadKey(){ if(!CFG.uploadKey || !window.OTCrypto) return Promise.reject(Object.assign(new Error('no_key'), {code:'no_key'})); return pubKeyP || (pubKeyP = OTCrypto.parsePublicKey(CFG.uploadKey)); }
+function uploadKeyId(){ return keyIdP || (keyIdP = OTCrypto.keyId(JSON.parse(CFG.uploadKey))); }
+/* Фото уменьшаем до 2000 px и пересохраняем в JPEG: так отправка быстрее, а исходные метаданные (геолокация) удаляются */
+async function shrinkImage(file){
+  if(!/^image\/(jpeg|png|webp|heic|heif)$/i.test(file.type) || file.size < 500 * 1024) return file;
+  try{ const c = await fileToCanvas(file, 2000); const blob = await new Promise(ok => c.toBlob(ok, 'image/jpeg', 0.82)); return blob && blob.size < file.size ? new File([blob], file.name.replace(/\.[^.]+$/, '') + '.jpg', {type:'image/jpeg'}) : file; }
+  catch(e){ return file; }
+}
+const MAX_SEND = 25 * 1024 * 1024;
+async function encryptAll(items){
+  const key = await uploadKey(), out = [];
+  let total = 0;
+  for(const [blob, field] of items){
+    const src = blob instanceof File ? await shrinkImage(blob) : blob;
+    const r = await OTCrypto.encryptFile(key, src, field);
+    total += r.blob.size; if(total > MAX_SEND) throw Object.assign(new Error('local_too_big'), {code:'local_too_big'});
+    out.push({field, data: await readB64(r.blob)});
+  }
+  return out;
+}
+function jsonBlob(obj, name){ return new File([JSON.stringify(obj, null, 2)], name, {type:'application/json'}); }
 const STEPS = ['Заявка принята','Договор подписан','Предоплата получена','Тур подтверждён','Полная оплата','Документы готовы'];
 const STEPS_KY = ['Өтүнмө кабыл алынды','Келишимге кол коюлду','Алдын ала төлөм алынды','Тур ырасталды','Толук төлөндү','Документтер даяр'];
 const PREVIEW = typeof window.openLink === 'function';
@@ -1075,9 +1201,19 @@ function openWA(text, label){ track('whatsapp_click', label); go(wa(text)); }
 function waText(el){ return (LANG === 'ky' && el.dataset.wk && KY[el.dataset.wk]) ? KY[el.dataset.wk] : el.dataset.wa; }
 function fmt(n){ return Math.round(n).toLocaleString('ru-RU') + ' сом'; }
 function loadScript(src){ return new Promise((ok,fail)=>{ if(document.querySelector('script[src="'+src+'"]')) return ok(); const s=document.createElement('script'); s.src=src; s.onload=ok; s.onerror=()=>fail(new Error(L('не удалось загрузить библиотеку','китепкананы жүктөй алган жокпуз'))); document.head.appendChild(s); }); }
-async function sendToScript(payload){ if(!CFG.appsScriptUrl) return false; await fetch(CFG.appsScriptUrl, {method:'POST', mode:'no-cors', headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify(payload)}); return true; }
+/* Отправка в Google Apps Script. Тип text/plain — чтобы браузер не делал лишний предзапрос (CORS).
+   Сервер отвечает {ok:true} или {ok:false, error:'...'}; ошибку пробрасываем дальше. */
+async function sendToScript(payload){
+  if(!CFG.appsScriptUrl) return false;
+  const hp = document.getElementById('hpField');
+  const res = await fetch(CFG.appsScriptUrl, {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify(Object.assign({}, payload, {hp: hp ? hp.value : ''}))});
+  let d; try{ d = await res.json(); }catch(e){ throw new Error('bad_response'); }
+  if(!d || !d.ok){ const er = new Error((d && d.error) || 'server'); er.code = (d && d.error) || 'server'; throw er; }
+  return true;
+}
 function showNote(el, text, cls){ el.className = 'note ' + (cls||''); el.textContent = text; }
 const ORIG = new WeakMap();
+if(CFG.uploadKey) $('#encBadge').classList.remove('hidden');
 function applyStatic(){
   OT.querySelectorAll('[data-i]').forEach(el => {
     let o = ORIG.get(el); if(!o){ o = {html: el.innerHTML}; ORIG.set(el, o); }
@@ -1370,67 +1506,63 @@ function openClient(which){
   setBurger(false);
   setTimeout(() => $('#' + which).scrollIntoView({behavior:'smooth'}), 30);
 }
-if(params.get('contract')){ $('#cNum').value = params.get('contract'); $('#tNum').value = params.get('contract'); $('#rNum').value = params.get('contract'); }
+if(params.get('contract')){ numInputs.forEach(i => i.value = params.get('contract').slice(0, 20)); }
+if(params.get('code')){ codeInputs.forEach(i => i.value = params.get('code').replace(/\D/g,'').slice(0, 6)); }
+if(params.get('code') && history.replaceState){ const u = new URL(location.href); u.searchParams.delete('code'); history.replaceState(null, '', u.pathname + u.search + u.hash); }
 const TOUR_ROWS = [['country','Страна / направление','Өлкө / багыт'],['dates','Даты поездки / количество ночей','Саякаттын даталары / түндөрдүн саны'],['operator','Туроператор','Туроператор'],['hotel','Отель / категория','Мейманкана / категориясы'],['room','Категория номера / размещение','Бөлмөнүн категориясы / жайгашуу'],['meal','Питание','Тамактануу'],['flight','Перелёт / трансфер','Учуу / трансфер'],['insurance','Страхование','Камсыздандыруу'],['extra','Иные включённые услуги','Башка кирген кызматтар'],['tourists','Количество туристов','Туристтердин саны'],['price','Общая стоимость и валюта','Жалпы баасы жана валютасы']];
 async function loadTour(){
-  const n = $('#cNum').value.trim().toUpperCase(), box = $('#cTour'); tour = null;
-  if(n && !$('#rNum').value.trim()){ $('#rNum').value = n; loadPays(); }
+  const box = $('#cTour'); tour = null;
+  const {n, code} = creds();
   if(!n){ box.innerHTML = ''; return; }
   if(!CFG.appsScriptUrl){ box.innerHTML = `<div class="note">${L('Онлайн-загрузку данных тура мы пока подключаем. Условия тура уточните у менеджера.','Турдун маалыматтарын онлайн жүктөөнү азыр туташтырып жатабыз. Турдун шарттарын менеджерден тактаңыз.')}</div>`; return; }
+  if(code.length !== 6){ box.innerHTML = ''; return; }
   box.innerHTML = `<div class="note">${L('Загружаем данные тура…','Турдун маалыматтарын жүктөп жатабыз…')}</div>`;
   try{
-    const d = await (await fetch(CFG.appsScriptUrl + '?contract=' + encodeURIComponent(n))).json();
+    const d = await fetchStatus();
     if(d.ok && d.tour){ tour = d.tour; box.innerHTML = `<div class="note ok">${L('<b>Ваш тур.</b> Проверьте условия перед подписанием. Если что-то не так — напишите менеджеру.','<b>Сиздин туруңуз.</b> Кол коюудан мурун шарттарды текшериңиз. Бир нерсе туура эмес болсо — менеджерге жазыңыз.')}</div><table class="rates">` + TOUR_ROWS.map(([k,l,lk]) => `<tr><td>${L(l,lk)}</td><td>${esc(tour[k] || '—')}</td></tr>`).join('') + '</table>'; }
-    else box.innerHTML = `<div class="note err">${L('По этому номеру ничего не нашлось. Проверьте номер или напишите менеджеру в WhatsApp: +996 559 494 962.','Бул номер боюнча эч нерсе табылган жок. Номерди текшериңиз же менеджерге WhatsApp аркылуу жазыңыз: +996 559 494 962.')}</div>`;
+    else box.innerHTML = `<div class="note err">${esc(statusError(d))}</div>`;
   }catch(e){ box.innerHTML = `<div class="note err">${L('Не получилось загрузить данные тура. Попробуйте чуть позже или напишите нам в WhatsApp.','Турдун маалыматтарын жүктөй алган жокпуз. Бир аздан кийин кайра аракет кылыңыз же бизге WhatsApp аркылуу жазыңыз.')}</div>`; }
 }
-$('#cNum').addEventListener('change', loadTour);
+/* Когда номер и код введены, подгружаем тур и оплаты */
+[...numInputs, ...codeInputs].forEach(i => i.addEventListener('change', () => { loadTour(); loadPays(); }));
 const MAX_FILE = 10 * 1024 * 1024;
 const rMsg = $('#rMsg');
-let rFiles = [], remotePays = null, remotePrice = '';
-function paidSummary(){
-  if(!remotePays) return '';
-  const cur = c => ({'$':'USD','€':'EUR','СОМ':'KGS','SOM':'KGS'}[String(c||'').trim().toUpperCase()] || String(c||'').trim().toUpperCase());
-  const num = s => parseFloat(String(s||'').replace(/[\s  ]/g,'').replace(',','.'));
-  const sums = {};
-  remotePays.filter(p => p.status === 'confirmed').forEach(p => { const a = num(p.amount); if(!isNaN(a)){ const c = cur(p.cur) || 'KGS'; sums[c] = (sums[c]||0) + a; } });
-  const show = (a,c) => Math.round(a).toLocaleString('ru-RU') + ' ' + c;
-  const keys = Object.keys(sums);
-  let html = `<b>${L('Оплачено','Төлөндү')}: ${keys.length ? keys.map(c => show(sums[c], c)).join(' + ') : '0'}</b>`;
-  if(remotePrice) html += `<br>${L('Стоимость тура','Турдун баасы')}: ${esc(remotePrice)}`;
-  const pm = String(remotePrice||'').match(/(\d[\d\s  .,]*)\s*(USD|EUR|KGS|\$|€|сом|som)?/i);
-  if(pm && pm[2]){
-    const total = num(pm[1]), c = cur(pm[2]);
-    if(!isNaN(total) && (keys.length === 0 || (keys.length === 1 && keys[0] === c))){
-      const rest = total - (sums[c]||0);
-      html += '<br>' + (rest > 0 ? L('Осталось оплатить','Төлөнө турган калдык') + ': ' + show(rest, c) : L('Тур оплачен полностью ✓','Тур толук төлөндү ✓'));
-    }
-  }
-  return `<div class="note ok" style="margin-bottom:12px">${html}</div>`;
+let rFiles = [];
+const curName = c => ({USD:'USD', EUR:'EUR', KGS:L('сом','сом')}[c] || c);
+let remote = null;
+const dmy = v => /^\d{4}-\d{2}-\d{2}/.test(String(v||'')) ? String(v).slice(8,10) + '.' + String(v).slice(5,7) + '.' + String(v).slice(0,4) : String(v||'');
+const money = (a, c) => Number(a || 0).toLocaleString('ru-RU', {maximumFractionDigits:2}) + ' ' + curName(c);
+/* Итог: стоимость, оплачено, сколько квитанций подтверждено и на проверке, остаток */
+function finHTML(d){
+  if(!d || !d.ok) return '';
+  const pct = d.total ? Math.min(100, Math.round(d.paid / d.total * 100)) : 0;
+  return `<div class="fin">
+    <div><span>${L('Стоимость тура','Турдун баасы')}</span><b>${d.total ? money(d.total, d.currency) : '—'}</b></div>
+    <div><span>${L('Оплачено','Төлөндү')}</span><b>${money(d.paid, d.currency)}</b>${d.total ? `<div class="bar" aria-hidden="true"><i style="width:${pct}%"></i></div>` : ''}</div>
+    <div><span>${L('Квитанции','Квитанциялар')}</span><b>${d.receipts.confirmed} ✓ · ${d.receipts.pending} ⏳</b><span>${L('подтверждено · на проверке','ырасталды · текшерилүүдө')}</span></div>
+    <div class="rest"><span>${L('Осталось оплатить','Төлөнө турган калдык')}</span><b>${d.remaining == null ? '—' : d.remaining > 0 ? money(d.remaining, d.currency) : L('0 · оплачено ✓','0 · төлөндү ✓')}</b></div>
+  </div>`;
 }
-function rcLocal(n){ try{ return JSON.parse(lsGet('rc_' + n) || '[]'); }catch(e){ return []; } }
 function sizeText(b){ return b > 1048576 ? (b/1048576).toFixed(1).replace('.',',') + ' МБ' : Math.max(1, Math.round(b/1024)) + ' КБ'; }
 function renderPays(){
-  const n = $('#rNum').value.trim().toUpperCase(), box = $('#rPays');
-  if(!n){ box.innerHTML = `<p class="tiny" style="margin:0">${L('Введите номер договора — здесь появятся ваши оплаты и отправленные квитанции.','Келишимдин номерин жазыңыз — бул жерде төлөмдөрүңүз жана жөнөтүлгөн квитанциялар көрүнөт.')}</p>`; return; }
-  const ok = `<span class="pay-ok">✓ ${L('Оплата получена','Төлөм алынды')}</span>`, wait = `<span class="pay-wait">${L('На проверке','Текшерилүүдө')}</span>`, sent = `<span class="pay-wait">${L('Отправлено, на проверке','Жөнөтүлдү, текшерилүүдө')}</span>`;
-  const rows = [];
-  (remotePays || []).forEach(p => rows.push([esc(p.date || '—'), p.amount ? esc(p.amount) + (p.cur ? ' ' + esc(p.cur) : '') : esc(p.name || '—'), p.status === 'confirmed' ? ok : wait]));
-  rcLocal(n).forEach(f => rows.push([esc(f.date), esc(f.name), sent]));
-  const note = CFG.appsScriptUrl ? '' : `<div class="note info">${L('Подтверждённые банком оплаты появятся здесь после подключения онлайн-проверки. Сейчас статус оплаты подтвердит менеджер в WhatsApp.','Банк ырастаган төлөмдөр онлайн текшерүү туташтырылгандан кийин бул жерде көрүнөт. Азырынча төлөмдүн абалын менеджер WhatsApp аркылуу ырастайт.')}</div>`;
-  if(!rows.length){ box.innerHTML = note + `<p class="tiny" style="margin:0">${L('По этому договору пока нет оплат и отправленных квитанций.','Бул келишим боюнча азырынча төлөмдөр жана жөнөтүлгөн квитанциялар жок.')}</p>`; return; }
-  box.innerHTML = note + paidSummary() + `<table class="rates"><tr><th>${L('Дата','Күнү')}</th><th>${L('Сумма или файл','Сумма же файл')}</th><th style="text-align:right">${L('Статус','Абалы')}</th></tr>${rows.map(r => `<tr><td>${r[0]}</td><td style="text-align:left;font-weight:600;word-break:break-all">${r[1]}</td><td>${r[2]}</td></tr>`).join('')}</table>`;
+  const box = $('#rPays');
+  if(!CFG.appsScriptUrl){ box.innerHTML = `<div class="note info">${L('Подтверждённые оплаты появятся здесь после подключения онлайн-проверки. Сейчас статус оплаты подтвердит менеджер в WhatsApp.','Ырасталган төлөмдөр онлайн текшерүү туташтырылгандан кийин бул жерде көрүнөт. Азырынча төлөмдүн абалын менеджер WhatsApp аркылуу ырастайт.')}</div>`; return; }
+  if(!remote){ box.innerHTML = `<p class="tiny" style="margin:0">${L('Введите номер договора и код — здесь появятся ваши оплаты и отправленные квитанции.','Келишимдин номерин жана кодду жазыңыз — бул жерде төлөмдөрүңүз жана жөнөтүлгөн квитанциялар көрүнөт.')}</p>`; return; }
+  if(!remote.ok){ box.innerHTML = `<div class="note err">${esc(statusError(remote))}</div>`; return; }
+  const ok = `<span class="pay-ok">✓ ${L('Оплата получена','Төлөм алынды')}</span>`, wait = `<span class="pay-wait">${L('На проверке','Текшерилүүдө')}</span>`;
+  const rows = remote.payments.map(p => `<tr><td>${esc(dmy(p.date) || '—')}</td><td style="text-align:left;font-weight:600">${esc(money(p.amount, p.cur))}</td><td>${p.status === 'confirmed' ? ok : wait}</td></tr>`).join('');
+  box.innerHTML = finHTML(remote) + (rows ? `<table class="rates"><tr><th>${L('Дата','Күнү')}</th><th>${L('Сумма','Сумма')}</th><th style="text-align:right">${L('Статус','Абалы')}</th></tr>${rows}</table>` : `<p class="tiny" style="margin:0">${L('По этому договору пока нет оплат.','Бул келишим боюнча азырынча төлөмдөр жок.')}</p>`);
 }
 async function loadPays(){
-  const n = $('#rNum').value.trim().toUpperCase();
-  remotePays = null;
-  if(n && CFG.appsScriptUrl){
+  remote = null;
+  const {n, code} = creds();
+  if(n && code.length === 6 && CFG.appsScriptUrl){
     $('#rPays').innerHTML = `<div class="note">${L('Проверяем оплаты…','Төлөмдөрдү текшерип жатабыз…')}</div>`;
-    try{ const d = await (await fetch(CFG.appsScriptUrl + '?contract=' + encodeURIComponent(n))).json(); if(d.ok && Array.isArray(d.payments)){ remotePays = d.payments; remotePrice = (d.tour && d.tour.price) || ''; } }catch(e){}
+    try{ remote = await fetchStatus(); if(remote.ok && !$('#rCur').dataset.touched) $('#rCur').value = remote.currency; }catch(e){ remote = {ok:false, error:'server'}; }
   }
   renderPays();
 }
-$('#rNum').addEventListener('change', loadPays);
+$('#rCur').addEventListener('change', () => { $('#rCur').dataset.touched = '1'; });
 function renderRList(){
   $('#rList').innerHTML = rFiles.map((f,i) => `<li><span>${esc(f.name)} · ${sizeText(f.size)}</span><button type="button" data-rdel="${i}" aria-label="${L('Убрать файл','Файлды алып салуу')}"><i class="ti ti-x" aria-hidden="true"></i></button></li>`).join('');
   $('#rList').querySelectorAll('[data-rdel]').forEach(b => b.onclick = () => { rFiles.splice(+b.dataset.rdel, 1); renderRList(); });
@@ -1444,24 +1576,25 @@ $('#rFile').addEventListener('change', e => {
 });
 function readB64(file){ return new Promise((ok, fail) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(',')[1]); r.onerror = () => fail(r.error); r.readAsDataURL(file); }); }
 $('#rSend').onclick = async () => {
-  const n = $('#rNum').value.trim().toUpperCase();
+  const {n, code} = creds(), amount = parseFloat(String($('#rAmount').value).replace(',', '.'));
   rMsg.classList.remove('hidden');
-  if(!n){ showNote(rMsg, L('Впишите номер договора — его присылает менеджер.','Келишимдин номерин жазыңыз — аны менеджер жөнөтөт.'), 'err'); $('#rNum').focus(); return; }
+  if(!n || code.length !== 6){ showNote(rMsg, statusError({error:'need_code'}), 'err'); (n ? $('#rCode') : $('#rNum')).focus(); return; }
   if(!rFiles.length){ showNote(rMsg, L('Прикрепите хотя бы одну квитанцию.','Жок дегенде бир квитанция тиркеңиз.'), 'err'); return; }
-  showNote(rMsg, L('Отправляем квитанции…','Квитанцияларды жөнөтүп жатабыз…'), 'info');
+  if(!(amount > 0)){ showNote(rMsg, L('Укажите сумму оплаты.','Төлөмдүн суммасын жазыңыз.'), 'err'); $('#rAmount').focus(); return; }
+  if(!$('#rAgree').checked){ showNote(rMsg, L('Отметьте согласие на обработку персональных данных.','Жеке маалыматтарды иштетүүгө макулдукту белгилеңиз.'), 'err'); return; }
+  if(!CFG.appsScriptUrl){
+    openWA(L('Здравствуйте! Отправляю квитанцию об оплате по договору № ' + n + ' (файл прикреплю).', 'Саламатсызбы! № ' + n + ' келишим боюнча төлөм квитанциясын жөнөтүп жатам (файлды тиркейм).'), 'receipt_wa');
+    showNote(rMsg, L('Мы открыли WhatsApp — прикрепите квитанции к сообщению и отправьте менеджеру.','WhatsApp ачылды — квитанцияларды билдирүүгө тиркеп, менеджерге жөнөтүңүз.'), 'ok'); return;
+  }
+  const btn = $('#rSend'); btn.disabled = true;
+  showNote(rMsg, L('Шифруем и отправляем…','Шифрлеп, жөнөтүп жатабыз…'), 'info');
   try{
-    const files = await Promise.all(rFiles.map(async f => ({name:f.name, type:f.type, data: await readB64(f)})));
-    const stamp = bishkekNow().toLocaleString('ru-RU');
-    if(await sendToScript({type:'receipt', lang:LANG, contract:n, files, sentAt:stamp})){
-      const list = rcLocal(n).concat(rFiles.map(f => ({name:f.name, date:stamp.split(',')[0]})));
-      lsSet('rc_' + n, JSON.stringify(list));
-      rFiles = []; renderRList(); renderPays(); track('receipt_sent');
-      showNote(rMsg, L('Квитанции отправлены ✅ Менеджер проверит оплату и подтвердит её.','Квитанциялар жөнөтүлдү ✅ Менеджер төлөмдү текшерип, ырастайт.'), 'ok');
-    } else {
-      openWA(L('Здравствуйте! Отправляю квитанции об оплате по договору № ' + n + ' (файлы прикреплю).', 'Саламатсызбы! № ' + n + ' келишим боюнча төлөм квитанцияларын жөнөтүп жатам (файлдарды тиркейм).'), 'receipt_wa');
-      showNote(rMsg, L('Мы открыли WhatsApp — прикрепите квитанции к сообщению и отправьте менеджеру.','WhatsApp ачылды — квитанцияларды билдирүүгө тиркеп, менеджерге жөнөтүңүз.'), 'ok');
-    }
-  }catch(err){ showNote(rMsg, L('Не получилось отправить квитанции. Пришлите их менеджеру в WhatsApp: +996 559 494 962.','Квитанцияларды жөнөтө алган жокпуз. Аларды менеджерге WhatsApp аркылуу жөнөтүңүз: +996 559 494 962.'), 'err'); }
+    const files = await encryptAll(rFiles.map((f, i) => [f, 'receipt_' + (i + 1)]));
+    await sendToScript({type:'receipt', contract:n, code, amount, currency:$('#rCur').value, payDate:$('#rDate').value, consent:true, keyId: await uploadKeyId(), files});
+    rFiles = []; renderRList(); $('#rAmount').value = ''; statusCache = {}; loadPays(); track('receipt_sent');
+    showNote(rMsg, L('Квитанция отправлена ✅ Менеджер проверит оплату и подтвердит её.','Квитанция жөнөтүлдү ✅ Менеджер төлөмдү текшерип, ырастайт.'), 'ok');
+  }catch(err){ showNote(rMsg, sendError(err), 'err'); }
+  finally{ btn.disabled = false; }
 };
 function fileToCanvas(file, max=1800){ return new Promise((ok, fail) => { const img = new Image(), url = URL.createObjectURL(file); img.onload = () => { const k = Math.min(1, max / Math.max(img.width, img.height)); const c = document.createElement('canvas'); c.width = img.width*k; c.height = img.height*k; c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url); ok(c); }; img.onerror = () => fail(new Error(L('не удалось открыть фото','сүрөттү ачуу мүмкүн болгон жок'))); img.src = url; }); }
 const fixNum = s => s.replace(/[OQD]/g,'0').replace(/[IL]/g,'1').replace(/Z/g,'2').replace(/S/g,'5').replace(/B/g,'8').replace(/G/g,'6');
@@ -1474,14 +1607,14 @@ function parseMRZ(text){
   const names = l1.slice(5).split('<<');
   return { surname:(names[0]||'').replace(/</g,' ').trim(), name:(names[1]||'').replace(/</g,' ').trim(), pass:l2.slice(0,9).replace(/</g,''), nat:l2.slice(10,13).replace(/</g,''), birth:mrzDate(l2.slice(13,19), true), exp:mrzDate(l2.slice(21,27), false) };
 }
-async function ocr(canvas){ const worker = await Tesseract.createWorker('eng'); await worker.setParameters({tessedit_char_whitelist:'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789<'}); const {data:{text}} = await worker.recognize(canvas); await worker.terminate(); return text; }
+async function ocr(canvas){ const worker = await Tesseract.createWorker('eng', 1, {workerPath:'vendor/tesseract/worker.min.js', corePath:'vendor/tesseract/core', langPath:'vendor/tesseract/lang', workerBlobURL:false}); await worker.setParameters({tessedit_char_whitelist:'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789<'}); const {data:{text}} = await worker.recognize(canvas); await worker.terminate(); return text; }
 $('#cFile').addEventListener('change', async e => {
   const f = e.target.files[0]; if(!f) return;
   cOcr.classList.remove('hidden'); showNote(cOcr, L('Читаем данные с фото… Это займёт 10–30 секунд.','Сүрөттөн маалыматтарды окуп жатабыз… Бул 10–30 секунд убакыт алат.'));
   try{
     const canvas = await fileToCanvas(f);
     passportJpeg = canvas.toDataURL('image/jpeg', 0.8).split(',')[1];
-    await loadScript('https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js');
+    await loadScript('vendor/tesseract/tesseract.min.js');
     const crop = document.createElement('canvas'), top = Math.floor(canvas.height*0.6);
     crop.width = canvas.width; crop.height = canvas.height - top;
     crop.getContext('2d').drawImage(canvas, 0, top, canvas.width, crop.height, 0, 0, crop.width, crop.height);
@@ -1512,6 +1645,7 @@ function client(){ return {contract:$('#cNum').value.trim().toUpperCase(), surna
 function group(c){ const list = c.self ? [{fio:(c.surname+' '+c.name).trim(), birth:c.birth, pass:c.pass + (c.exp ? ' / '+c.exp : '')}] : []; OT.querySelectorAll('.grow').forEach(r => { const fio = r.querySelector('.g-fio').value.trim(); if(fio) list.push({fio, birth:r.querySelector('.g-birth').value.trim(), pass:r.querySelector('.g-pass').value.trim()}); }); return list; }
 function validate(c, needSign){
   if(!c.contract) return L('Впишите номер договора — его присылает менеджер.','Келишимдин номерин жазыңыз — аны менеджер жөнөтөт.');
+  if(CFG.appsScriptUrl && creds().code.length !== 6) return statusError({error:'need_code'});
   if(CFG.appsScriptUrl && !tour) return L('Не получилось загрузить данные тура по этому номеру. Проверьте номер или напишите менеджеру.','Бул номер боюнча турдун маалыматтарын жүктөй алган жокпуз. Номерди текшериңиз же менеджерге жазыңыз.');
   for(const [k,ru,ky] of [['surname','фамилию','Фамилияңызды'],['name','имя','Атыңызды'],['pass','номер паспорта','Паспорттун номерин'],['birth','дату рождения','Туулган күнүңүздү'],['addr','адрес','Дарегиңизди']]) if(!c[k]) return L('Впишите ' + ru + '.', ky + ' жазыңыз.');
   if(!phoneOk(c.phone)) return L('Проверьте телефон: после +996 должно быть 9 цифр.','Телефонду текшериңиз: +996дан кийин 9 сан болушу керек.');
@@ -1587,8 +1721,8 @@ $('#sampleAcc').addEventListener('toggle', () => { if($('#sampleAcc').open && !$
 $('#cPreview').onclick = () => { const c = client(), er = validate(c, false); cMsg.classList.remove('hidden'); if(er){ showNote(cMsg, er, 'err'); return; } cMsg.classList.add('hidden'); buildDoc(c); $('#cDoc').scrollIntoView({behavior:'smooth'}); };
 function findCut(ctx, y, w, min){ for(let yy = y; yy > Math.max(min + 200, y - 400); yy--){ const row = ctx.getImageData(0, yy, w, 1).data; let dark = 0, n = 0; for(let i = 0; i < row.length; i += 16){ n++; if(row[i] < 200) dark++; } if(dark / n < 0.02) return yy; } return y; }
 async function makePdf(src){
-  await loadScript('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js');
-  await loadScript('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js');
+  await loadScript('vendor/html2canvas.min.js');
+  await loadScript('vendor/jspdf.umd.min.js');
   const stage = document.createElement('div'); stage.id = 'pdfStage';
   const clone = src.cloneNode(true); clone.removeAttribute('id'); clone.classList.remove('hidden','sample'); clone.style.margin = '0'; clone.style.maxWidth = 'none'; clone.style.border = '0';
   stage.appendChild(clone); OT.appendChild(stage);
@@ -1621,11 +1755,19 @@ $('#cSend').onclick = async () => {
   try{
     buildDoc(c);
     const pdf = await makePdf($('#cDoc')); pdfBlob = pdf.output('blob');
-    const payload = {type:'contract', lang:LANG, contract:c.contract, client:c, group:group(c), tour:tour, signedAt:bishkekNow().toLocaleString('ru-RU'), pdf:pdf.output('datauristring').split(',')[1], passport:passportJpeg};
-    if(await sendToScript(payload)){ showNote(cMsg, L('Договор отправлен ✅ Менеджер получил его и скоро свяжется с вами. Копию можно скачать ниже.','Келишим жөнөтүлдү ✅ Менеджер аны алды жана жакында сиз менен байланышат. Көчүрмөсүн төмөндөн жүктөп алсаңыз болот.'), 'ok'); track('contract_sent'); }
+    let sent = false;
+    if(CFG.appsScriptUrl){
+      showNote(cMsg, L('Шифруем и отправляем…','Шифрлеп, жөнөтүп жатабыз…'), 'info');
+      const items = [[jsonBlob({contract:c.contract, client:c, group:group(c), tour:tour, signedAt:bishkekNow().toLocaleString('ru-RU'), lang:LANG}, 'anketa_' + c.contract + '.json'), 'anketa'],
+        [new File([pdfBlob], 'Dogovor_' + c.contract + '.pdf', {type:'application/pdf'}), 'contract_pdf']];
+      if(passportJpeg) items.push([new File([Uint8Array.from(atob(passportJpeg), ch => ch.charCodeAt(0))], 'passport.jpg', {type:'image/jpeg'}), 'passport']);
+      await sendToScript({type:'contract', contract:c.contract, code:creds().code, consent:true, keyId: await uploadKeyId(), files: await encryptAll(items)});
+      sent = true;
+    }
+    if(sent){ showNote(cMsg, L('Договор отправлен ✅ Менеджер получил его и скоро свяжется с вами. Копию можно скачать ниже.','Келишим жөнөтүлдү ✅ Менеджер аны алды жана жакында сиз менен байланышат. Көчүрмөсүн төмөндөн жүктөп алсаңыз болот.'), 'ok'); track('contract_sent'); }
     else showNote(cMsg, L('Договор готов. Скачайте его и пришлите нам в WhatsApp.','Келишим даяр. Аны жүктөп алып, бизге WhatsApp аркылуу жөнөтүңүз.'), 'ok');
     $('#cFallback').classList.remove('hidden');
-  }catch(err){ showNote(cMsg, L('Не получилось отправить автоматически. Скачайте договор и пришлите его нам в WhatsApp.','Автоматтык түрдө жөнөтүлгөн жок. Келишимди жүктөп алып, бизге WhatsApp аркылуу жөнөтүңүз.'), 'err'); $('#cFallback').classList.remove('hidden'); }
+  }catch(err){ showNote(cMsg, (err && (err.code === 'not_found' || err.code === 'locked' || err.code === 'no_key')) ? sendError(err) : L('Не получилось отправить автоматически. Скачайте договор и пришлите его нам в WhatsApp.','Автоматтык түрдө жөнөтүлгөн жок. Келишимди жүктөп алып, бизге WhatsApp аркылуу жөнөтүңүз.'), 'err'); if(pdfBlob) $('#cFallback').classList.remove('hidden'); }
 };
 $('#cDownload').onclick = () => { if(pdfBlob) saveBlob(pdfBlob, 'Dogovor_' + client().contract + '.pdf'); };
 $('#cShare').onclick = async () => {
@@ -1635,22 +1777,108 @@ $('#cShare').onclick = async () => {
   saveBlob(pdfBlob, file.name); openWA(L('Здравствуйте! Отправляю подписанный договор № ' + client().contract + ' (файл прикреплю).', 'Саламатсызбы! Кол коюлган № ' + client().contract + ' келишимди жөнөтүп жатам (файлды тиркейм).'), 'contract_share');
 };
 $('#tFind').onclick = async () => {
-  const n = $('#tNum').value.trim().toUpperCase(), res = $('#tRes');
-  if(!n){ res.innerHTML = `<div class="note err">${L('Впишите номер договора.','Келишимдин номерин жазыңыз.')}</div>`; return; }
+  const res = $('#tRes'), {n, code} = creds();
+  if(!n || code.length !== 6){ res.innerHTML = `<div class="note err">${esc(statusError({error:'need_code'}))}</div>`; return; }
   if(!CFG.appsScriptUrl){ res.innerHTML = `<div class="note">${L('Проверку статуса мы пока подключаем. Узнать, как дела с вашим туром, можно у менеджера в WhatsApp.','Абалын текшерүүнү азыр туташтырып жатабыз. Туруңуздун абалын менеджерден WhatsApp аркылуу биле аласыз.')}</div>`; return; }
   res.innerHTML = `<div class="note">${L('Ищем…','Издеп жатабыз…')}</div>`;
   try{
-    const d = await (await fetch(CFG.appsScriptUrl + '?contract=' + encodeURIComponent(n))).json();
-    track('trip_status', d.ok ? 'found' : 'not_found'); if(!d.ok){ res.innerHTML = `<div class="note err">${L('Договор с таким номером не найден. Проверьте номер или напишите нам в WhatsApp.','Мындай номердеги келишим табылган жок. Номерди текшериңиз же бизге WhatsApp аркылуу жазыңыз.')}</div>`; return; }
+    const d = await fetchStatus();
+    track('trip_status', d.ok ? 'found' : 'not_found');
+    if(!d.ok){ res.innerHTML = `<div class="note err">${esc(statusError(d))}</div>`; return; }
     const idx = STEPS.indexOf(d.status), stName = i => L(STEPS[i], STEPS_KY[i]);
-    res.innerHTML = `<div class="note ok"><b>${L('Статус','Абалы')}: ${esc(idx >= 0 ? stName(idx) : d.status)}</b>${d.updated ? '<br>' + L('Обновлено','Жаңыртылды') + ': ' + esc(d.updated) : ''}</div><div class="progress">${STEPS.map((s,i) => `<div class="${i<idx?'done':i===idx?'cur done':''}">${stName(i)}</div>`).join('')}</div>`;
+    res.innerHTML = `<div class="note ok"><b>${L('Договор','Келишим')} ${esc(d.contract)} · ${L('Статус','Абалы')}: ${esc(idx >= 0 ? stName(idx) : d.status)}</b>${d.updated ? '<br>' + L('Обновлено','Жаңыртылды') + ': ' + esc(dmy(d.updated)) : ''}</div><div class="progress">${STEPS.map((s,i) => `<div class="${i<idx?'done':i===idx?'cur done':''}">${stName(i)}</div>`).join('')}</div>` + finHTML(d) + (d.comment ? `<div class="note info">💬 ${esc(d.comment)}</div>` : '');
   }catch(e){ res.innerHTML = `<div class="note err">${L('Не получилось узнать статус. Попробуйте чуть позже или напишите нам в WhatsApp.','Абалын биле алган жокпуз. Бир аздан кийин кайра аракет кылыңыз же бизге WhatsApp аркылуу жазыңыз.')}</div>`; }
+};
+/* ---------- Договор на бумаге: скачать Word, подписать, загрузить скан ---------- */
+document.querySelectorAll('.segb').forEach(b => b.onclick = () => {
+  const paper = b.dataset.mode === 'paper';
+  document.querySelectorAll('.segb').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+  $('#paperMode').classList.toggle('hidden', !paper); $('#onlineMode').classList.toggle('hidden', paper);
+  if(!paper) requestAnimationFrame(sizeSig);
+  track('contract_mode', b.dataset.mode);
+});
+const pFiles = {contract: [], docs: []};
+function renderPList(kind){
+  const ul = $(kind === 'contract' ? '#pContractList' : '#pDocsList');
+  ul.innerHTML = pFiles[kind].map((f,i) => `<li><span>${esc(f.name)} · ${sizeText(f.size)}</span><button type="button" data-pdel="${i}" aria-label="${L('Убрать файл','Файлды алып салуу')}"><i class="ti ti-x" aria-hidden="true"></i></button></li>`).join('');
+  ul.querySelectorAll('[data-pdel]').forEach(b => b.onclick = () => { pFiles[kind].splice(+b.dataset.pdel, 1); renderPList(kind); });
+}
+[['#pContract','contract'],['#pDocs','docs']].forEach(([sel, kind]) => $(sel).addEventListener('change', e => {
+  const big = [];
+  for(const f of e.target.files){ if(f.size > MAX_FILE) big.push(f.name); else if(pFiles[kind].length < 10) pFiles[kind].push(f); }
+  e.target.value = ''; renderPList(kind);
+  const m = $('#pMsg'); if(big.length){ m.classList.remove('hidden'); showNote(m, L('Слишком большие файлы (больше 10 МБ): ','Өтө чоң файлдар (10 МБдан ашык): ') + big.join(', '), 'err'); } else m.classList.add('hidden');
+}));
+/* Именной договор Word: номер, код клиента и условия тура вписываются прямо в файл, в браузере */
+const DOCX_ROWS = {'Страна / направление':'country', 'Даты поездки / количество ночей':'dates', 'Туроператор':'operator', 'Отель / категория':'hotel', 'Категория номера / размещение':'room', 'Питание':'meal', 'Перелёт / трансфер':'flight', 'Иные включённые услуги':'extra', 'Количество туристов':'tourists', 'Общая стоимость и валюта':'price'};
+async function personalDocx(d, code){
+  await loadScript('vendor/jszip.min.js');
+  const zip = await JSZip.loadAsync(await (await fetch('files/dogovor-onlinetour.docx')).arrayBuffer());
+  const W = 'http://schemas.openxmlformats.org/wordprocessingml/2006/main';
+  const xml = new DOMParser().parseFromString(await zip.file('word/document.xml').async('string'), 'application/xml');
+  const text = el => [...el.getElementsByTagNameNS(W, 't')].map(t => t.textContent).join('');
+  const run = (str, opts = {}) => { const r = xml.createElementNS(W, 'w:r'), pr = xml.createElementNS(W, 'w:rPr'); if(opts.bold) pr.appendChild(xml.createElementNS(W, 'w:b')); if(opts.color){ const c = xml.createElementNS(W, 'w:color'); c.setAttributeNS(W, 'w:val', opts.color); pr.appendChild(c); } const sz = xml.createElementNS(W, 'w:sz'); sz.setAttributeNS(W, 'w:val', String(opts.size || 16)); pr.appendChild(sz); r.appendChild(pr); const t = xml.createElementNS(W, 'w:t'); t.setAttributeNS('http://www.w3.org/XML/1998/namespace', 'xml:space', 'preserve'); t.textContent = str; r.appendChild(t); return r; };
+  const paras = [...xml.getElementsByTagNameNS(W, 'p')];
+  // 1. Номер в заголовке и строка с кодом под ним
+  const title = paras.find(p => text(p).startsWith('ДОГОВОР №'));
+  if(title){
+    const ts = title.getElementsByTagNameNS(W, 't'); ts[0].textContent = 'ДОГОВОР № ' + d.contract; for(let i = 1; i < ts.length; i++) ts[i].textContent = '';
+    const p = xml.createElementNS(W, 'w:p'), ppr = xml.createElementNS(W, 'w:pPr'), jc = xml.createElementNS(W, 'w:jc'); jc.setAttributeNS(W, 'w:val', 'center'); ppr.appendChild(jc); p.appendChild(ppr);
+    p.appendChild(run('Код клиента для сайта: ' + code + '. Не передавайте его посторонним.', {color:'787878', size:16}));
+    title.parentNode.insertBefore(p, title.nextSibling);
+  }
+  // 2. Условия тура в таблицу п. 1.2
+  [...xml.getElementsByTagNameNS(W, 'tr')].forEach(tr => {
+    const cells = [...tr.childNodes].filter(n => n.localName === 'tc'); if(cells.length !== 2) return;
+    const key = DOCX_ROWS[text(cells[0]).replace(/\s+/g, ' ').trim()]; const val = key && d.tour && d.tour[key];
+    if(!val) return;
+    const p = cells[1].getElementsByTagNameNS(W, 'p')[0]; if(p && !text(p).trim()) p.appendChild(run(val, {size:18}));
+  });
+  // 3. Стоимость в п. 3.1
+  const p31 = paras.find(p => text(p).startsWith('3.1. Общая стоимость'));
+  if(p31 && d.total){ const t = p31.getElementsByTagNameNS(W, 't')[0]; t.textContent = t.textContent.replace(/_+ \(валюта: _+\)/, Number(d.total).toLocaleString('ru-RU').replace(/ /g, ' ') + ' ' + d.currency); }
+  zip.file('word/document.xml', new XMLSerializer().serializeToString(xml));
+  return zip.generateAsync({type:'blob', mimeType:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'});
+}
+$('#pDocx').onclick = async () => {
+  const m = $('#pDocxMsg'), {n, code} = creds(); m.classList.remove('hidden');
+  if(!n || code.length !== 6){ showNote(m, L('Сначала впишите номер договора и код от менеджера (они вверху блока): тогда договор скачается уже с ними.','Адегенде келишимдин номерин жана менеджерден келген кодду жазыңыз (блоктун жогору жагында): ошондо келишим алар менен жүктөлөт.'), 'err'); (n ? $('#cCode') : $('#cNum')).focus(); return; }
+  if(!CFG.appsScriptUrl){ saveBlob(await (await fetch('files/dogovor-onlinetour.docx')).blob(), 'Dogovor_ONLINETOUR.docx'); m.classList.add('hidden'); return; }
+  showNote(m, L('Готовим ваш договор…','Келишимиңизди даярдап жатабыз…'), 'info');
+  try{
+    const d = await fetchStatus();
+    if(!d.ok){ showNote(m, statusError(d), 'err'); return; }
+    saveBlob(await personalDocx(d, code), 'Dogovor_' + d.contract + '.docx');
+    showNote(m, L('Готово: договор скачан, номер ' + d.contract + ' и код уже вписаны.','Даяр: келишим жүктөлдү, ' + d.contract + ' номери жана коду жазылды.'), 'ok'); track('docx_personal');
+  }catch(e){ showNote(m, L('Не получилось подготовить договор. Попробуйте ещё раз или попросите его у менеджера в WhatsApp.','Келишимди даярдай алган жокпуз. Кайра аракет кылыңыз же менеджерден WhatsApp аркылуу сураңыз.'), 'err'); }
+};
+$('#pSend').onclick = async () => {
+  const m = $('#pMsg'), {n, code} = creds(); m.classList.remove('hidden');
+  if(!n || code.length !== 6){ showNote(m, statusError({error:'need_code'}), 'err'); (n ? $('#cCode') : $('#cNum')).focus(); return; }
+  if(!$('#pName').value.trim()){ showNote(m, L('Впишите фамилию и имя.','Фамилияңызды жана атыңызды жазыңыз.'), 'err'); $('#pName').focus(); return; }
+  if(!phoneOk($('#pPhone').value)){ showNote(m, L('Проверьте телефон: после +996 должно быть 9 цифр.','Телефонду текшериңиз: +996дан кийин 9 сан болушу керек.'), 'err'); $('#pPhone').focus(); return; }
+  if(!pFiles.contract.length){ showNote(m, L('Прикрепите подписанный договор.','Кол коюлган келишимди тиркеңиз.'), 'err'); return; }
+  if(!pFiles.docs.length){ showNote(m, L('Прикрепите паспорт хотя бы одного туриста.','Жок дегенде бир туристтин паспортун тиркеңиз.'), 'err'); return; }
+  if(!$('#pAgree').checked){ showNote(m, L('Отметьте согласие на обработку персональных данных.','Жеке маалыматтарды иштетүүгө макулдукту белгилеңиз.'), 'err'); return; }
+  if(!CFG.appsScriptUrl){ showNote(m, sendError({code:'no_key'}), 'err'); return; }
+  const btn = $('#pSend'); btn.disabled = true;
+  showNote(m, L('Шифруем и отправляем… Это может занять до минуты.','Шифрлеп, жөнөтүп жатабыз… Бир мүнөткө чейин созулушу мүмкүн.'), 'info');
+  try{
+    const items = [[jsonBlob({contract:n, name:$('#pName').value.trim(), phone:$('#pPhone').value.trim(), sentAt:bishkekNow().toLocaleString('ru-RU'), lang:LANG}, 'anketa_' + n + '.json'), 'anketa']];
+    pFiles.contract.forEach((f, i) => items.push([f, 'contract_' + (i + 1)]));
+    pFiles.docs.forEach((f, i) => items.push([f, 'doc_' + (i + 1)]));
+    await sendToScript({type:'signed_scan', contract:n, code, consent:true, keyId: await uploadKeyId(), files: await encryptAll(items)});
+    pFiles.contract = []; pFiles.docs = []; renderPList('contract'); renderPList('docs'); statusCache = {};
+    showNote(m, L('Договор и документы отправлены ✅ Менеджер проверит их и свяжется с вами.','Келишим жана документтер жөнөтүлдү ✅ Менеджер текшерип, сиз менен байланышат.'), 'ok');
+    track('contract_scan_sent');
+  }catch(err){ showNote(m, sendError(err), 'err'); }
+  finally{ btn.disabled = false; }
 };
 $('#tNum').addEventListener('input', () => { $('#tRes').innerHTML = ''; });
 function drawQR(){ if(!window.QRCode) return; $('#qrFinal').innerHTML = ''; new QRCode($('#qrFinal'), {text: wa(L('Здравствуйте! Хочу подобрать тур.', KY.wa_pick)), width:160, height:160, colorDark:'#171717', colorLight:'#ffffff'}); }
 async function renderQR(){
   if(window.innerWidth < 901) return;
-  try{ await loadScript('https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js'); drawQR(); }
+  try{ await loadScript('vendor/qrcode.min.js'); drawQR(); }
   catch(e){ $('#qrFinal').closest('.qr').style.display = 'none'; }
 }
 window.addEventListener('scroll', () => $('#mbar').classList.toggle('show', window.scrollY > 500), {passive:true});
