@@ -734,7 +734,7 @@ html{scroll-behavior:smooth;scroll-padding-top:84px;-webkit-text-size-adjust:100
   </div>
  </div>
 </section>
-<div id="clientZone" class="hidden">
+<div id="clientZone">
 <section id="contract" class="grey">
  <div class="wrap">
   <div class="eyebrow" data-i="ct_e">5 минут онлайн</div>
@@ -1680,6 +1680,7 @@ setLang(LANG, true);
 mountVideo($('#aboutVideo'), CFG.aboutVideo); mountVideo($('#creditVideo'), CFG.creditVideo); mountVideo($('#bankVideo'), CFG.bankVideo); mountVideo($('#companyVideo'), CFG.companyVideo);
 hoursBar(); renderQR();
 if(params.get('contract') || ['#contract','#trip'].includes(location.hash)){ openClient(location.hash === '#trip' ? 'trip' : 'contract'); if($('#cNum').value) loadTour(); if($('#rNum').value) loadPays(); }
+zoneOpen = true; requestAnimationFrame(sizeSig);
 $('#year').textContent = new Date().getFullYear();
 </script>
 </body>
