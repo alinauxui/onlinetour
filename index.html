@@ -458,6 +458,14 @@ html{scroll-behavior:smooth;scroll-padding-top:84px;-webkit-text-size-adjust:100
   </div>
  </div>
 </section>
+<section id="quiz">
+ <div class="wrap">
+  <div class="eyebrow" data-i="qz_e">Не знаете, куда поехать?</div>
+  <h2 class="h2" data-i="qz_h">Поможем выбрать за минуту</h2>
+  <div class="qmeta"><i class="ti ti-clock" aria-hidden="true"></i><span data-i="qmeta">5 вопросов · 1 минута · без регистрации</span></div>
+  <div class="panel" id="quizBox"></div>
+ </div>
+</section>
 <section id="hot" class="grey">
  <div class="wrap">
   <div class="sh">
@@ -600,14 +608,6 @@ html{scroll-behavior:smooth;scroll-padding-top:84px;-webkit-text-size-adjust:100
   </div>
  </div>
 </section>
-<section id="quiz" class="grey">
- <div class="wrap">
-  <div class="eyebrow" data-i="qz_e">Не знаете, куда поехать?</div>
-  <h2 class="h2" data-i="qz_h">Поможем выбрать за минуту</h2>
-  <div class="qmeta"><i class="ti ti-clock" aria-hidden="true"></i><span data-i="qmeta">5 вопросов · 1 минута · без регистрации</span></div>
-  <div class="panel" id="quizBox"></div>
- </div>
-</section>
 <section id="credit">
  <div class="wrap">
   <div class="eyebrow" data-i="cr_e">Об этом спрашивают чаще всего</div>
@@ -635,6 +635,13 @@ html{scroll-behavior:smooth;scroll-padding-top:84px;-webkit-text-size-adjust:100
      <div class="accb grid" style="grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));gap:18px;align-items:center">
       <div class="vvideo" id="creditVideo"><div><div class="play"><i class="ti ti-player-play" aria-hidden="true"></i></div><b data-i="vid">Видеоинструкция</b></div></div>
       <ol class="steps"><li data-i="st1">Откройте М-Банк и зайдите в «Мрассрочку»</li><li data-i="st2">Выберите магазин <b>Onlinetour.kg</b></li><li data-i="st3">Укажите сумму и срок</li><li data-i="st4">Подтвердите паспорт</li><li data-i="st5">Пришлите менеджеру скриншот одобрения</li></ol>
+     </div>
+    </details>
+    <details class="acc" style="margin-top:12px;border:1px solid var(--line);box-shadow:none">
+     <summary><i class="ti ti-building-bank lead-i" aria-hidden="true"></i><span data-i="howc">Как оплатить с расчётного счёта организации</span></summary>
+     <div class="accb grid" style="grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));gap:18px;align-items:center">
+      <div class="vvideo" id="companyVideo"><div><div class="play"><i class="ti ti-player-play" aria-hidden="true"></i></div><b data-i="vid">Видеоинструкция</b></div></div>
+      <ol class="steps"><li data-i="cs1">Попросите у менеджера счёт на оплату</li><li data-i="cs2">В интернет-банке организации создайте платёжное поручение по реквизитам из счёта</li><li data-i="cs3">В назначении платежа укажите номер счёта и договора</li><li data-i="cs4">Подпишите и отправьте платёж</li><li data-i="cs5">Пришлите платёжное поручение менеджеру или загрузите его в «Оплата и квитанции»</li></ol>
      </div>
     </details>
    </div>
@@ -923,7 +930,7 @@ const KY = {
   cr_l:'Оптима же М-Банк аркылуу. Паспорт гана керек, баары онлайн таризделет. Банктын комиссиясын кардар төлөйт — калькулятор аны дароо көрсөтөт, күтүлбөгөн чыгым болбойт.',
   calc_sum:'Турдун баасы, сом', calc_term:'Мөөнөтү', term_al:'Бөлүп төлөөнүн мөөнөтү', calc_fee:'Ашыкча төлөм', calc_total:'Жалпы төлөнүүчү сумма', calc_month:'Айына',
   calc_btn:'Менеджер менен тариздөө', rates_h:'«Мрассрочка» ставкалары', howm:'М-Банкта кантип тариздөө керек', vid:'Видеонускама',
-  st1:'М-Банкты ачып, «Мрассрочка» бөлүмүнө кириңиз', st2:'<b>Onlinetour.kg</b> дүкөнүн тандаңыз', st3:'Сумманы жана мөөнөттү көрсөтүңүз', st4:'Паспортуңузду ырастаңыз', st5:'Макулдук берилгени тууралуу скриншотту менеджерге жөнөтүңүз',
+  st1:'М-Банкты ачып, «Мрассрочка» бөлүмүнө кириңиз', st2:'<b>Onlinetour.kg</b> дүкөнүн тандаңыз', st3:'Сумманы жана мөөнөттү көрсөтүңүз', st4:'Паспортуңузду ырастаңыз', st5:'Макулдук берилгени тууралуу скриншотту менеджерге жөнөтүңүз', howc:'Уюмдун эсептешүү эсебинен кантип төлөө керек', cs1:'Менеджерден төлөө үчүн эсеп-дүмүрчөк сураңыз', cs2:'Уюмдун интернет-банкында эсеп-дүмүрчөктөгү реквизиттер боюнча төлөм тапшырмасын түзүңүз', cs3:'Төлөмдүн максатында эсеп-дүмүрчөктүн жана келишимдин номерин көрсөтүңүз', cs4:'Төлөмгө кол коюп, жөнөтүңүз', cs5:'Төлөм тапшырмасын менеджерге жөнөтүңүз же «Төлөм жана квитанциялар» бөлүмүнө жүктөңүз',
   bk_e:'Жөнөкөй жана ачык', bk_h:'Брондоо кантип жүрөт',
   tl1:'<b>Өтүнмө</b>Сиз WhatsApp аркылуу жазасыз, биз варианттарды тандайбыз', tl2:'<b>Келишим</b>5 мүнөттө онлайн же биздин кеңседе',
   tl3:'<b>Брондоо</b>30% төлөйсүз, өтүнмө туроператорго жөнөтүлөт', tl4:'<b>Калган төлөм</b>Ырасталгандан кийин, адатта учууга 2 жума калганда',
@@ -989,6 +996,7 @@ const CFG = {
   aboutVideo: '',
   creditVideo: '',
   bankVideo: '',
+  companyVideo: '',   // видео: как оплатить с расчётного счёта организации
   rates: {3:4.6, 6:7.9, 9:11, 12:14, 18:19.5, 24:24.6},
   calib: {sum:200000, term:24, month:11052},
   hours: {weekday:[10,18], weekend:[11,16]},
@@ -1379,7 +1387,27 @@ async function loadTour(){
 $('#cNum').addEventListener('change', loadTour);
 const MAX_FILE = 10 * 1024 * 1024;
 const rMsg = $('#rMsg');
-let rFiles = [], remotePays = null;
+let rFiles = [], remotePays = null, remotePrice = '';
+function paidSummary(){
+  if(!remotePays) return '';
+  const cur = c => ({'$':'USD','€':'EUR','СОМ':'KGS','SOM':'KGS'}[String(c||'').trim().toUpperCase()] || String(c||'').trim().toUpperCase());
+  const num = s => parseFloat(String(s||'').replace(/[\s  ]/g,'').replace(',','.'));
+  const sums = {};
+  remotePays.filter(p => p.status === 'confirmed').forEach(p => { const a = num(p.amount); if(!isNaN(a)){ const c = cur(p.cur) || 'KGS'; sums[c] = (sums[c]||0) + a; } });
+  const show = (a,c) => Math.round(a).toLocaleString('ru-RU') + ' ' + c;
+  const keys = Object.keys(sums);
+  let html = `<b>${L('Оплачено','Төлөндү')}: ${keys.length ? keys.map(c => show(sums[c], c)).join(' + ') : '0'}</b>`;
+  if(remotePrice) html += `<br>${L('Стоимость тура','Турдун баасы')}: ${esc(remotePrice)}`;
+  const pm = String(remotePrice||'').match(/(\d[\d\s  .,]*)\s*(USD|EUR|KGS|\$|€|сом|som)?/i);
+  if(pm && pm[2]){
+    const total = num(pm[1]), c = cur(pm[2]);
+    if(!isNaN(total) && (keys.length === 0 || (keys.length === 1 && keys[0] === c))){
+      const rest = total - (sums[c]||0);
+      html += '<br>' + (rest > 0 ? L('Осталось оплатить','Төлөнө турган калдык') + ': ' + show(rest, c) : L('Тур оплачен полностью ✓','Тур толук төлөндү ✓'));
+    }
+  }
+  return `<div class="note ok" style="margin-bottom:12px">${html}</div>`;
+}
 function rcLocal(n){ try{ return JSON.parse(lsGet('rc_' + n) || '[]'); }catch(e){ return []; } }
 function sizeText(b){ return b > 1048576 ? (b/1048576).toFixed(1).replace('.',',') + ' МБ' : Math.max(1, Math.round(b/1024)) + ' КБ'; }
 function renderPays(){
@@ -1391,14 +1419,14 @@ function renderPays(){
   rcLocal(n).forEach(f => rows.push([esc(f.date), esc(f.name), sent]));
   const note = CFG.appsScriptUrl ? '' : `<div class="note info">${L('Подтверждённые банком оплаты появятся здесь после подключения онлайн-проверки. Сейчас статус оплаты подтвердит менеджер в WhatsApp.','Банк ырастаган төлөмдөр онлайн текшерүү туташтырылгандан кийин бул жерде көрүнөт. Азырынча төлөмдүн абалын менеджер WhatsApp аркылуу ырастайт.')}</div>`;
   if(!rows.length){ box.innerHTML = note + `<p class="tiny" style="margin:0">${L('По этому договору пока нет оплат и отправленных квитанций.','Бул келишим боюнча азырынча төлөмдөр жана жөнөтүлгөн квитанциялар жок.')}</p>`; return; }
-  box.innerHTML = note + `<table class="rates"><tr><th>${L('Дата','Күнү')}</th><th>${L('Сумма или файл','Сумма же файл')}</th><th style="text-align:right">${L('Статус','Абалы')}</th></tr>${rows.map(r => `<tr><td>${r[0]}</td><td style="text-align:left;font-weight:600;word-break:break-all">${r[1]}</td><td>${r[2]}</td></tr>`).join('')}</table>`;
+  box.innerHTML = note + paidSummary() + `<table class="rates"><tr><th>${L('Дата','Күнү')}</th><th>${L('Сумма или файл','Сумма же файл')}</th><th style="text-align:right">${L('Статус','Абалы')}</th></tr>${rows.map(r => `<tr><td>${r[0]}</td><td style="text-align:left;font-weight:600;word-break:break-all">${r[1]}</td><td>${r[2]}</td></tr>`).join('')}</table>`;
 }
 async function loadPays(){
   const n = $('#rNum').value.trim().toUpperCase();
   remotePays = null;
   if(n && CFG.appsScriptUrl){
     $('#rPays').innerHTML = `<div class="note">${L('Проверяем оплаты…','Төлөмдөрдү текшерип жатабыз…')}</div>`;
-    try{ const d = await (await fetch(CFG.appsScriptUrl + '?contract=' + encodeURIComponent(n))).json(); if(d.ok && Array.isArray(d.payments)) remotePays = d.payments; }catch(e){}
+    try{ const d = await (await fetch(CFG.appsScriptUrl + '?contract=' + encodeURIComponent(n))).json(); if(d.ok && Array.isArray(d.payments)){ remotePays = d.payments; remotePrice = (d.tour && d.tour.price) || ''; } }catch(e){}
   }
   renderPays();
 }
@@ -1488,7 +1516,7 @@ function validate(c, needSign){
   for(const [k,ru,ky] of [['surname','фамилию','Фамилияңызды'],['name','имя','Атыңызды'],['pass','номер паспорта','Паспорттун номерин'],['birth','дату рождения','Туулган күнүңүздү'],['addr','адрес','Дарегиңизди']]) if(!c[k]) return L('Впишите ' + ru + '.', ky + ' жазыңыз.');
   if(!phoneOk(c.phone)) return L('Проверьте телефон: после +996 должно быть 9 цифр.','Телефонду текшериңиз: +996дан кийин 9 сан болушу керек.');
   if(!group(c).length) return L('Укажите хотя бы одного туриста.','Жок дегенде бир туристти көрсөтүңүз.');
-  if(needSign){ if(!signed) return L('Поставьте подпись в поле выше.','Жогорудагы талаага кол коюңуз.'); if(!$('#cAgree1').checked || !$('#cAgree2').checked) return L('Отметьте обе галочки с согласием.','Макулдук белгилеринин экөөнү тең коюңуз.'); }
+  if(needSign){ if(CFG.appsScriptUrl && !passportJpeg) return L('Прикрепите фото паспорта (пункт 1) — без него менеджер не сможет оформить тур.','Паспорттун сүрөтүн тиркеңиз (1-пункт) — ансыз менеджер турду тариздей албайт.'); if(!signed) return L('Поставьте подпись в поле выше.','Жогорудагы талаага кол коюңуз.'); if(!$('#cAgree1').checked || !$('#cAgree2').checked) return L('Отметьте обе галочки с согласием.','Макулдук белгилеринин экөөнү тең коюңуз.'); }
   return '';
 }
 const MONTHS = ['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
@@ -1649,7 +1677,7 @@ function setLang(l, first){
   if(!first){ drawQR(); if($('#cNum').value) loadTour(); }
 }
 setLang(LANG, true);
-mountVideo($('#aboutVideo'), CFG.aboutVideo); mountVideo($('#creditVideo'), CFG.creditVideo); mountVideo($('#bankVideo'), CFG.bankVideo);
+mountVideo($('#aboutVideo'), CFG.aboutVideo); mountVideo($('#creditVideo'), CFG.creditVideo); mountVideo($('#bankVideo'), CFG.bankVideo); mountVideo($('#companyVideo'), CFG.companyVideo);
 hoursBar(); renderQR();
 if(params.get('contract') || ['#contract','#trip'].includes(location.hash)){ openClient(location.hash === '#trip' ? 'trip' : 'contract'); if($('#cNum').value) loadTour(); if($('#rNum').value) loadPays(); }
 $('#year').textContent = new Date().getFullYear();
