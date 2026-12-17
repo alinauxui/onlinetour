@@ -42,6 +42,8 @@ var C_HEAD = ['Номер договора', 'Код клиента', 'Клие�
 var C = {}; C_HEAD.forEach(function (h, i) { C[h] = i; });
 
 var P_HEAD = ['Дата оплаты', 'Номер договора', 'Сумма', 'Валюта', 'Статус', 'Откуда', 'Файл квитанции', 'Заметка (для себя)', 'Получено', 'ID оплаты', 'За что'];
+// «ID оплаты» — случайный код строки: по нему кнопки в Telegram находят нужную оплату,
+// даже если строки в листе отсортировали или удалили.
 var P_PURPOSE = P_HEAD.indexOf('За что');   // колонка «За что» (ищем по имени, чтобы не зависеть от порядка)
 var I_HEAD = ['Время', 'Тип', 'Номер договора', 'Файлы', 'Ключ шифрования', 'Обработано'];
 var L_HEAD = ['Время', 'Телефон', 'Когда звонить', 'Сообщение', 'Язык', 'Страница'];
@@ -60,9 +62,11 @@ var LIMITS = {
   maxTotalBytes: 30 * 1024 * 1024,  // вся отправка
   maxFailsPerContract: 5,           // неверных кодов до блокировки
   lockSeconds: 15 * 60,             // блокировка номера
-  maxGetPerMinute: 120,            // все запросы статуса за минуту
-  maxLitePerMinute: 30,            // просмотры оплат по одному номеру за минуту (все клиенты вместе)
-  maxPostPerMinute: 30              // все отправки за минуту
+  maxGetPerMinute: 120,             // все запросы статуса за минуту
+  maxLitePerMinute: 30,             // просмотры оплат по одному номеру за минуту (все клиенты вместе)
+  maxPostPerMinute: 30,             // все отправки за минуту
+  maxUploadsPerContract: 10,        // отправок документов по одному договору за 6 часов
+  uploadWindowSeconds: 6 * 60 * 60
 };
 
 /* ===================== МЕНЮ В ТАБЛИЦЕ ===================== */
@@ -180,7 +184,7 @@ function doPost(e) {
 function saveLead_(d) {
   var phone = clean_(d.phone, 30);
   if (!/\d{9,}/.test(phone.replace(/\D/g, ''))) return { ok: false, error: 'bad_phone' };
-  sheet_(SHEETS.leads).appendRow([new Date(), "'" + phone, clean_(d.time, 60), clean_(d.message, 1000), clean_(d.lang, 5), clean_(d.page, 300)]);
+  sheet_(SHEETS.leads).appendRow([new Date(), "'" + phone, cell_(d.time, 60), cell_(d.message, 1000), cell_(d.lang, 5), cell_(d.page, 300)]);
   notify_('Новая заявка с сайта', 'Новая заявка на обратный звонок.');
   tgSend_('sendMessage', { text: '📞 <b>Заявка на звонок</b>\n' + esc_(phone) + (d.time ? '\nКогда: ' + esc_(clean_(d.time, 60)) : '') +
     (d.message ? '\n' + esc_(clean_(d.message, 600)) : '') + '\n#заявка' });
@@ -191,6 +195,11 @@ function saveDocuments_(d) {
   var found = findContract_(d.contract, d.code);
   if (found.error) return { ok: false, error: found.error };
   if (!d.consent) return { ok: false, error: 'no_consent' };
+  // Не больше 10 отправок по одному договору за 6 часов: защита Диска от засорения
+  var cache = CacheService.getScriptCache(), upKey = 'up:' + found.number;
+  var ups = Number(cache.get(upKey) || 0);
+  if (ups >= LIMITS.maxUploadsPerContract) return { ok: false, error: 'busy' };
+  cache.put(upKey, String(ups + 1), LIMITS.uploadWindowSeconds);
   var amount = 0;
   if (d.type === 'receipt') {
     amount = parseAmount_(d.amount);
@@ -227,7 +236,7 @@ function saveDocuments_(d) {
   });
   var urls = saved.map(function (x) { return x.url; });
 
-  var keyId = clean_(d.keyId, 20);
+  var keyId = String(d.keyId || '').toUpperCase().replace(/[^0-9A-F-]/g, '').slice(0, 20);
   sheet_(SHEETS.inbox).appendRow([new Date(), typeLabel_(d.type), number, urls.join('\n'), keyId, false]);
 
   if (d.type === 'receipt') {
@@ -235,12 +244,13 @@ function saveDocuments_(d) {
     var payDate = /^\d{4}-\d{2}-\d{2}$/.test(String(d.payDate || '')) ? String(d.payDate) : Utilities.formatDate(new Date(), 'Asia/Bishkek', 'yyyy-MM-dd');
     var purpose = PAY_PURPOSES.indexOf(String(d.purpose)) >= 0 ? String(d.purpose) : '';
     var psh = sheet_(SHEETS.payments);
+    var payId = randomChars_('23456789ABCDEFGHJKLMNPQRSTUVWXYZ', 10);
+    ensurePayIdHeader_(psh);
     if (!psh.getRange(1, P_PURPOSE + 1).getValue()) psh.getRange(1, P_PURPOSE + 1).setValue('За что').setFontWeight('bold');
-    var prow = [payDate, number, amount, cur, PAY_STATUSES[0], 'Квитанция с сайта', urls.join('\n'), '', new Date()];
+    var prow = [payDate, number, amount, cur, PAY_STATUSES[0], 'Квитанция с сайта', urls.join('\n'), '', new Date(), payId];
     prow[P_PURPOSE] = purpose;
-    for (var k = 0; k < prow.length; k++) if (prow[k] === undefined) prow[k] = '';
     psh.appendRow(prow);
-    tgReceipt_(psh.getLastRow(), number, amount, cur, payDate, saved, purpose);
+    tgReceipt_(payId, number, amount, cur, payDate, saved, purpose);
   } else if (STEPS.indexOf(found.status) < 1) {
     // Клиент прислал договор: двигаем статус на «Договор подписан»
     setContractCell_(found.row, 'Статус', STEPS[1]);
@@ -266,6 +276,9 @@ function saveDocuments_(d) {
  * Напишите боту номер договора (OT-XXXXXX) — он ответит статусом и остатком.
  * Токен и чат хранятся в «Свойствах скрипта» (TG_TOKEN, TG_CHAT_ID), не в коде.
  * Бот отвечает только чату владельца.
+ * Кнопки оплаты срабатывают только у администраторов группы (или в личном чате с владельцем).
+ * Можно дополнительно перечислить разрешённых людей в свойстве TG_ADMINS: Telegram ID через запятую
+ * (свой ID бот присылает на команду /myid).
  */
 
 function menuTelegram() {
@@ -333,17 +346,46 @@ function tag_(number) { return '#' + String(number).replace(/-/g, ''); }
 function esc_(t) { return String(t == null ? '' : t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
 function dmy_(iso) { var m = String(iso).match(/^(\d{4})-(\d{2})-(\d{2})/); return m ? m[3] + '.' + m[2] + '.' + m[1] : String(iso); }
 
-function payButtons_(row) {
-  return JSON.stringify({ inline_keyboard: [[{ text: '✅ Подтвердить', callback_data: 'pay:' + row + ':ok' }, { text: '❌ Отклонить', callback_data: 'pay:' + row + ':no' }]] });
+function payButtons_(payId) {
+  return JSON.stringify({ inline_keyboard: [[{ text: '✅ Подтвердить', callback_data: 'pay:' + payId + ':ok' }, { text: '❌ Отклонить', callback_data: 'pay:' + payId + ':no' }]] });
 }
 
-function tgReceipt_(row, number, amount, cur, payDate, saved, purpose) {
+/** Может ли этот человек подтверждать оплаты: список TG_ADMINS, иначе администраторы группы. */
+function tgCanConfirm_(token, chat, user) {
+  if (!user || user.is_bot) return false;
+  var list = String(PropertiesService.getScriptProperties().getProperty('TG_ADMINS') || '').split(/[\s,;]+/).filter(String);
+  if (list.length) return list.indexOf(String(user.id)) >= 0;
+  if (String(user.id) === chat) return true;                      // личный чат с владельцем
+  var key = 'tgadm:' + user.id, cache = CacheService.getScriptCache(), hit = cache.get(key);
+  if (hit) return hit === '1';
+  var r = tgCall_(token, 'getChatMember', { chat_id: chat, user_id: user.id });
+  var ok = !!(r && r.ok && (r.result.status === 'creator' || r.result.status === 'administrator'));
+  cache.put(key, ok ? '1' : '0', 600);
+  return ok;
+}
+
+/** Строка оплаты по ID (новые кнопки) или по номеру строки (кнопки, отправленные до обновления). */
+function payRow_(sh, ref) {
+  if (/^\d+$/.test(ref)) { var n = Number(ref); return n >= 2 && n <= sh.getLastRow() ? n : 0; }
+  var col = P_HEAD.indexOf('ID оплаты') + 1, last = sh.getLastRow();
+  if (last < 2 || sh.getLastColumn() < col) return 0;
+  var ids = sh.getRange(2, col, last - 1, 1).getValues();
+  for (var i = 0; i < ids.length; i++) if (String(ids[i][0]) === ref) return i + 2;
+  return 0;
+}
+
+function ensurePayIdHeader_(sh) {
+  var col = P_HEAD.indexOf('ID оплаты') + 1;
+  if (sh.getLastColumn() < col || !sh.getRange(1, col).getValue()) sh.getRange(1, col).setValue(P_HEAD[col - 1]).setFontWeight('bold');
+}
+
+function tgReceipt_(payId, number, amount, cur, payDate, saved, purpose) {
   var caption = '💳 <b>Квитанция</b> · ' + tag_(number) + '\n' + formatMoney_(amount) + ' ' + cur + (purpose ? ' · ' + esc_(purpose) : '') + ' · оплата ' + dmy_(payDate) + '\nСтатус: На проверке';
   var first = true;
   saved.forEach(function (x) {
     var isImg = /^image\//.test(x.kind.mime), isFile = x.kind.ext !== 'otenc';
     var p = { caption: first ? caption : tag_(number), parse_mode: 'HTML' };
-    if (first) p.reply_markup = payButtons_(row);
+    if (first) p.reply_markup = payButtons_(payId);
     if (isFile) { p[isImg ? 'photo' : 'document'] = x.blob; tgSend_(isImg ? 'sendPhoto' : 'sendDocument', p, true); }
     else if (first) { p.text = caption + '\n(файл зашифрован)'; delete p.caption; tgSend_('sendMessage', p); }
     first = false;
@@ -370,10 +412,15 @@ function tgHandle_(token, chat, u) {
   if (u.callback_query) {
     var q = u.callback_query;
     if (!q.message || String(q.message.chat.id) !== chat) { tgCall_(token, 'answerCallbackQuery', { callback_query_id: q.id }); return; }
-    var m = String(q.data || '').match(/^pay:(\d+):(ok|no)$/);
-    if (!m) return;
-    var sh = sheet_(SHEETS.payments), row = Number(m[1]);
-    if (row < 2 || row > sh.getLastRow()) { tgCall_(token, 'answerCallbackQuery', { callback_query_id: q.id, text: 'Строка не найдена' }); return; }
+    var m = String(q.data || '').match(/^pay:([0-9A-Z]{1,12}):(ok|no)$/);
+    if (!m) { tgCall_(token, 'answerCallbackQuery', { callback_query_id: q.id }); return; }
+    if (!tgCanConfirm_(token, chat, q.from)) {
+      tgCall_(token, 'answerCallbackQuery', { callback_query_id: q.id, text: 'Подтверждать оплаты могут только администраторы группы', show_alert: true });
+      log_('Telegram: попытка нажать кнопку оплаты без прав (id ' + (q.from && q.from.id) + ')', '');
+      return;
+    }
+    var sh = sheet_(SHEETS.payments), row = payRow_(sh, m[1]);
+    if (!row) { tgCall_(token, 'answerCallbackQuery', { callback_query_id: q.id, text: 'Оплата не найдена' }); return; }
     var v = sh.getRange(row, 1, 1, 5).getValues()[0], number = normNumber_(v[1]);
     var cap = String(q.message.caption || q.message.text || '');
     if (cap.indexOf(tag_(number)) < 0) { tgCall_(token, 'answerCallbackQuery', { callback_query_id: q.id, text: 'Не совпадает номер договора' }); return; }
@@ -381,7 +428,7 @@ function tgHandle_(token, chat, u) {
     sh.getRange(row, 5).setValue(st);
     var c = findRow_(number);
     if (c) setContractCell_(c, 'Обновлён', new Date());
-    log_('Telegram: оплата ' + st.toLowerCase(), number);
+    log_('Telegram: оплата ' + st.toLowerCase() + ' (' + [q.from.first_name, q.from.username ? '@' + q.from.username : '', 'id ' + q.from.id].filter(String).join(' ') + ')', number);
     var newCap = cap.replace(/Статус: .*$/m, 'Статус: ' + (m[2] === 'ok' ? '✅ Подтверждено' : '❌ Отклонено'));
     var base = { chat_id: chat, message_id: q.message.message_id, reply_markup: JSON.stringify({ inline_keyboard: [] }) };
     if (q.message.caption != null) { base.caption = newCap; tgCall_(token, 'editMessageCaption', base); }
@@ -393,6 +440,10 @@ function tgHandle_(token, chat, u) {
   if (!msg || String(msg.chat.id) !== chat) return;
   // группа стала «супергруппой» — у неё новый id
   if (msg.migrate_to_chat_id) { PropertiesService.getScriptProperties().setProperty('TG_CHAT_ID', String(msg.migrate_to_chat_id)); return; }
+  if (/^\/myid(@\w+)?$/.test(String(msg.text || '').trim())) {
+    tgCall_(token, 'sendMessage', { chat_id: chat, text: 'Ваш Telegram ID: ' + (msg.from && msg.from.id) + '\nЧтобы разрешить подтверждать оплаты только определённым людям, впишите ID через запятую в свойство скрипта TG_ADMINS.' });
+    return;
+  }
   if (!msg.text || (msg.chat.type !== 'private' && !/OT-?[A-Z0-9]{4,12}/i.test(msg.text) && !/^\/(status|start)/.test(msg.text))) return;
   var num = String(msg.text || '').toUpperCase().match(/OT-?[A-Z0-9]{4,12}/);
   if (!num) { tgCall_(token, 'sendMessage', { chat_id: chat, text: 'Напишите номер договора (в группе: /status OT-7U5TXH) — пришлю статус и остаток. Все сообщения по договору: поиск по #OT и номеру без дефиса.' }); return; }
@@ -428,18 +479,24 @@ function plainKind_(b) {
 function doGet(e) {
   var p = (e && e.parameter) || {};
   if (overLimit_('get', LIMITS.maxGetPerMinute)) return json_({ ok: false, error: 'busy' });
-  // Без кода — только оплаты (даты, суммы, остаток, шаг): без имени, тура, сообщений и документов.
-  if (!p.code && p.lite === '1') {
-    if (overLimit_('lite', LIMITS.maxLitePerMinute)) return json_({ ok: false, error: 'busy' });
-    var byNum = findByNumber_(p.contract);
-    if (byNum.error) return json_({ ok: false, error: byNum.error });
-    var full = publicStatus_(byNum), lite = { ok: true, lite: true };
-    ['contract', 'status', 'step', 'currency', 'total', 'paid', 'remaining', 'receipts', 'payments', 'schedule'].forEach(function (k) { lite[k] = full[k]; });
-    return json_(lite);
+  try {
+    // Без кода — только оплаты (даты, суммы, остаток, шаг): без имени, тура, сообщений и документов.
+    if (!p.code && p.lite === '1') {
+      if (overLimit_('lite', LIMITS.maxLitePerMinute)) return json_({ ok: false, error: 'busy' });
+      var byNum = findByNumber_(p.contract);
+      if (byNum.error) return json_({ ok: false, error: byNum.error });
+      var full = publicStatus_(byNum), lite = { ok: true, lite: true };
+      ['contract', 'status', 'step', 'currency', 'total', 'paid', 'remaining', 'receipts', 'payments', 'schedule'].forEach(function (k) { lite[k] = full[k]; });
+      return json_(lite);
+    }
+    var found = findContract_(p.contract, p.code);
+    if (found.error) return json_({ ok: false, error: found.error });
+    return json_(publicStatus_(found));
+  } catch (err) {
+    // Не показываем наружу текст ошибки и номер строки кода
+    log_('Ошибка статуса: ' + String(err && err.message || err).slice(0, 200), '');
+    return json_({ ok: false, error: 'server' });
   }
-  var found = findContract_(p.contract, p.code);
-  if (found.error) return json_({ ok: false, error: found.error });
-  return json_(publicStatus_(found));
 }
 
 /** Поиск только по номеру (для просмотра оплат без кода). Номер случайный, перебор ограничен LIMITS.maxLitePerMinute. */
@@ -592,7 +649,7 @@ function ensureSheet_(ss, name, head) {
 }
 
 function log_(event, number) {
-  try { sheet_(SHEETS.log).appendRow([new Date(), event, number || '']); } catch (err) {}
+  try { sheet_(SHEETS.log).appendRow([new Date(), cell_(event, 300), number || '']); } catch (err) {}
 }
 
 function randomChars_(alphabet, n) {
@@ -609,6 +666,8 @@ function randomChars_(alphabet, n) {
 }
 
 function normNumber_(s) { return String(s || '').toUpperCase().replace(/[\s№#]/g, '').replace(/^OT(?=[A-Z0-9])/, 'OT-'); }
+/** Текст с сайта для ячейки Таблицы: начало с = + - @ превращаем в обычный текст, чтобы это не стало формулой. */
+function cell_(s, max) { var t = clean_(s, max); return /^[=+\-@]/.test(t) ? "'" + t : t; }
 function clean_(s, max) { return String(s == null ? '' : s).replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, max); }
 function str_(v) { return v == null ? '' : String(v); }
 function parseAmount_(v) { var n = parseFloat(String(v == null ? '' : v).replace(/[\s ]/g, '').replace(',', '.')); return isNaN(n) ? 0 : Math.round(n * 100) / 100; }
