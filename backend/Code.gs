@@ -308,7 +308,7 @@ function tgCall_(token, method, payload, blob) {
     var opt = { method: 'post', muteHttpExceptions: true };
     if (blob) { opt.payload = payload; } else { opt.contentType = 'application/json'; opt.payload = JSON.stringify(payload); }
     return JSON.parse(UrlFetchApp.fetch('https://api.telegram.org/bot' + token + '/' + method, opt).getContentText());
-  } catch (err) { return { ok: false }; }
+  } catch (err) { return { ok: false, description: String(err && err.message || err).slice(0, 200) }; }
 }
 
 /** Отправка владельцу. Без настроенного Telegram ничего не делает; ошибки не мешают приёму документов. */
