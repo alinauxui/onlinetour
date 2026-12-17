@@ -34,7 +34,11 @@ var SHEETS = {
 var C_HEAD = ['Номер договора', 'Код клиента', 'Клиент (для себя)', 'Телефон (для себя)', 'Статус',
   'Валюта', 'Стоимость тура', 'Страна / направление', 'Даты / ночей', 'Туроператор', 'Отель / категория',
   'Номер / размещение', 'Питание', 'Перелёт / трансфер', 'Страховка', 'Иные услуги', 'Туристов',
-  'Сообщение клиенту', 'Папка с документами', 'Создан', 'Обновлён'];
+  'Сообщение клиенту', 'Папка с документами', 'Создан', 'Обновлён', 'График платежей'];
+// «График платежей» (для рассрочки): по строке на платёж, «дата сумма», например
+//   15.01.2027 300
+//   15.02.2027 300
+// Клиент видит в кабинете, какие платежи уже закрыты, какой следующий и не просрочен ли он.
 var C = {}; C_HEAD.forEach(function (h, i) { C[h] = i; });
 
 var P_HEAD = ['Дата оплаты', 'Номер договора', 'Сумма', 'Валюта', 'Статус', 'Откуда', 'Файл квитанции', 'Заметка (для себя)', 'Получено'];
@@ -121,7 +125,7 @@ function menuClientLink() {
 
 function clientLink_(number, code) {
   var site = PropertiesService.getScriptProperties().getProperty('SITE_URL') || 'https://alinauxui.github.io/onlinetour/kabinet.html';
-  return site + '?contract=' + encodeURIComponent(number) + '&code=' + encodeURIComponent(code) + '#contract';
+  return site + '?contract=' + encodeURIComponent(number) + '&code=' + encodeURIComponent(code) + '#summary';
 }
 
 function newContract_() {
@@ -265,6 +269,7 @@ function publicStatus_(c) {
     remaining: total ? Math.max(0, Math.round((total - paid) * 100) / 100) : null,
     receipts: { confirmed: confirmed, pending: pending },
     payments: payments,
+    schedule: parseSchedule_(r[C['График платежей']]),
     comment: String(r[C['Сообщение клиенту']] || ''),
     tour: {
       country: str_(r[C['Страна / направление']]), dates: str_(r[C['Даты / ночей']]), operator: str_(r[C['Туроператор']]),
@@ -366,6 +371,10 @@ function ensureSheet_(ss, name, head) {
     sh.appendRow(head);
     sh.setFrozenRows(1);
     sh.getRange(1, 1, 1, head.length).setFontWeight('bold');
+  } else {
+    // новые колонки, добавленные в код позже, дописываем в шапку справа
+    var have = sh.getRange(1, 1, 1, Math.max(sh.getLastColumn(), 1)).getValues()[0];
+    for (var i = have.length; i < head.length; i++) sh.getRange(1, i + 1).setValue(head[i]).setFontWeight('bold');
   }
   return sh;
 }
@@ -391,6 +400,15 @@ function normNumber_(s) { return String(s || '').toUpperCase().replace(/[\s№#]
 function clean_(s, max) { return String(s == null ? '' : s).replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, max); }
 function str_(v) { return v == null ? '' : String(v); }
 function parseAmount_(v) { var n = parseFloat(String(v == null ? '' : v).replace(/[\s ]/g, '').replace(',', '.')); return isNaN(n) ? 0 : Math.round(n * 100) / 100; }
+/** «15.01.2027 300» по строкам → [{date:'2027-01-15', amount:300}] (не больше 36 строк) */
+function parseSchedule_(v) {
+  return String(v == null ? '' : v).split(/[\n;]+/).slice(0, 36).map(function (line) {
+    var m = line.match(/(\d{1,2})[.\/-](\d{1,2})[.\/-](\d{2,4})\D+([\d\s ]+(?:[.,]\d+)?)/);
+    if (!m) return null;
+    var y = m[3].length === 2 ? '20' + m[3] : m[3];
+    return { date: y + '-' + ('0' + m[2]).slice(-2) + '-' + ('0' + m[1]).slice(-2), amount: parseAmount_(m[4]) };
+  }).filter(function (x) { return x && x.amount > 0; });
+}
 function formatMoney_(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' '); }
 function dateStr_(v) {
   if (v instanceof Date) return Utilities.formatDate(v, 'Asia/Bishkek', 'yyyy-MM-dd');

@@ -106,6 +106,8 @@ const KY = {
   wa_combo:'Саламатсызбы! Комбинацияланган тур кызыктырат — бир саякатта бир нече өлкө.', wa_corp:'Саламатсызбы! Командабыз үчүн корпоративдик тур кызыктырат.',
   wa_custom:'Саламатсызбы! Керектүү тур сайтта жок — жеке түзүп бере аласызбы?', wa_visa:'Саламатсызбы! Мага виза керекпи жана кандай документтер керек экенин айтып бериңизчи.',
   cab_al:'Кабинеттин бөлүмдөрү',
+  sum_e:'Жеке кабинет', sum_h:'Менин турум', sum_b:'Турумду көрсөтүү', sum_t:'Жыйынтык',
+  rs_h:'Бөлүп төлөөнү тариздедиңизби?', rs_p:'Төлөм графиги, төлөмдөр жана квитанциялар — жеке кабинетте. Келишимдин номери жана коду менеджерден келет.', rs_b:'Кабинетке өтүү', cab_m:'Кабинет',
   wa_q:'Саламатсызбы! Менде суроо бар.', wa_plan:'Саламатсызбы! Саякат пландагым келет.', wa_hi:'Саламатсызбы!', wa_popup:'Саламатсызбы! Бюджетиме ылайык тур тандагым келет.'
 };
 const CFG = {
@@ -371,7 +373,8 @@ function renderTours(){
     $('#tours').innerHTML = `<div class="card tc-empty"><div class="ic"><i class="ti ti-plane-departure" aria-hidden="true"></i></div><h3>${esc(L('Туры с вылетом из ' + c[0] + ' — по запросу', c[1] + ' учуп чыгуучу турлар — суроо боюнча'))}</h3><p style="margin:0 0 18px;color:var(--mu)">${esc(L('Напишите направление и даты — менеджер пришлёт актуальные цены с вылетом из ' + c[0] + '.', 'Багытты жана даталарды жазыңыз — менеджер ' + c[1] + ' учуп чыгуу менен учурдагы бааларды жөнөтөт.'))}</p><button class="btn btn-y" data-wa="${esc(L('Здравствуйте! Интересуют туры с вылетом из ' + c[0] + '. Направление и даты: ', 'Саламатсызбы! ' + c[1] + ' учуп чыгуучу турлар кызыктырат. Багыт жана даталар: '))}" data-track="tour_city"><i class="ti ti-brand-whatsapp" aria-hidden="true"></i>${L('Запросить туры','Турларды суроо')}</button></div>`;
     return;
   }
-  $('#tours').innerHTML = list.map(t => {
+  const shown = PAGE === 'home' ? list.slice(0, 3) : list;
+  $('#tours').innerHTML = shown.map(t => {
     const st = ST[t.status] || ST.ask, country = tf(t,'country'), place = tf(t,'place'), sub = tf(t,'sub'), incT = tf(t,'inc');
     const fc = FROM[t.from] || [t.from, t.from], cityRu = fc[0], cityKy = fc[1];
     const sfx = t.cur==='EUR' ? '-дон' : '-дан';
@@ -381,7 +384,7 @@ function renderTours(){
     return `<article class="tc"><div class="tc-img" style="background-image:${esc(grad(t.g))}" data-bg="${esc(t.img)}" data-g="${esc(grad(t.g))}" role="img" aria-label="${esc(country + ', ' + place)}"><span class="tc-from">✈ ${L('из ' + cityRu, cityKy)}</span></div>
       <div class="tc-body"><small>${esc(country)}</small><h3>${esc(place)}</h3><div class="tc-note">${esc(sub)}</div><div class="tc-price">${price}<span class="tc-per">${L('за 1 человека','бир кишиге')}</span></div><div class="tc-inc">${inc}</div><div class="st ${st[0]}">${L(st[1], st[2])}</div></div>
       <div class="tc-btns"><button class="btn btn-o" data-wa="${esc(L('Здравствуйте! Расскажите подробнее о туре: ','Саламатсызбы! Бул тур тууралуу кененирээк айтып бериңизчи: ') + name)}" data-track="tour_more">${L('Узнать детали','Кененирээк')}</button><button class="btn btn-y" data-wa="${esc(L('Здравствуйте! Хочу забронировать тур: ' + name + '. Мои даты: ', 'Саламатсызбы! Бул турду брондогум келет: ' + name + '. Менин даталарым: '))}" data-track="tour_book"><i class="ti ti-brand-whatsapp" aria-hidden="true"></i>${L('Забронировать','Брондоо')}</button></div></article>`;
-  }).join('');
+  }).join('') + (shown.length < list.length ? `<a class="card tc-more" href="tury.html#hot"><div class="ic"><i class="ti ti-arrow-right" aria-hidden="true"></i></div><h3>${L('Все туры недели','Аптанын бардык турлары')}</h3><p>${L('Ещё ' + (list.length - shown.length) + ' предложений и подбор по вашим датам','Дагы ' + (list.length - shown.length) + ' сунуш жана сиздин даталарга тандоо')}</p></a>` : '');
   lazyBg($('#tours'));
 }
 function mountVideo(el, url){ if(!url) return; el.innerHTML = /\.mp4($|\?)/.test(url) ? `<video src="${esc(url)}" controls playsinline preload="none"></video>` : `<iframe src="${esc(url)}" title="Видео" allowfullscreen loading="lazy"></iframe>`; }
@@ -393,8 +396,9 @@ function renderTeam(){
 function renderReviews(){
   if(!CFG.reviewShots.length && !CFG.reviews.length) return;
   $('#reviews').classList.remove('hidden');
-  $('#shots').innerHTML = CFG.reviewShots.map((s,i) => `<img src="${esc(s)}" alt="${L('Отзыв клиента','Кардардын пикири')} ${i+1}" loading="lazy">`).join('');
-  $('#rv').innerHTML = CFG.reviews.map(r => `<div class="card"><div class="stars">${'★'.repeat(r.stars||5)}</div><h3>${esc(r.name)}</h3><small style="color:var(--mu)">${esc(r.date)}</small><p style="margin:8px 0 0">${esc(r.text)}</p></div>`).join('');
+  const lim = a => PAGE === 'home' ? a.slice(0, 3) : a;
+  $('#shots').innerHTML = lim(CFG.reviewShots).map((s,i) => `<img src="${esc(s)}" alt="${L('Отзыв клиента','Кардардын пикири')} ${i+1}" loading="lazy">`).join('');
+  $('#rv').innerHTML = lim(CFG.reviews).map(r => `<div class="card"><div class="stars">${'★'.repeat(r.stars||5)}</div><h3>${esc(r.name)}</h3><small style="color:var(--mu)">${esc(r.date)}</small><p style="margin:8px 0 0">${esc(r.text)}</p></div>`).join('');
 }
 const QUIZ = [
   {k:'budget', i:'ti-wallet', t:['Бюджет на всех','Бардыгына бюджет'], o:[['до 1 000 $','1 000–2 000 $','2 000–3 000 $','3 000 $ и больше'],['1 000 $ чейин','1 000–2 000 $','2 000–3 000 $','3 000 $ жана андан ашык']]},
@@ -621,6 +625,51 @@ function finHTML(d){
     <div class="rest"><span>${L('Осталось оплатить','Төлөнө турган калдык')}</span><b>${d.remaining == null ? '—' : d.remaining > 0 ? money(d.remaining, d.currency) : L('0 · оплачено ✓','0 · төлөндү ✓')}</b></div>
   </div>`;
 }
+/* График платежей (рассрочка): закрываем платежи по порядку суммой подтверждённых оплат */
+function schedPlan(d){
+  if(!d || !d.ok || !d.schedule || !d.schedule.length) return null;
+  const today = new Date(); const t = today.getFullYear() + '-' + String(today.getMonth()+1).padStart(2,'0') + '-' + String(today.getDate()).padStart(2,'0');
+  let left = d.paid || 0, next = null;
+  const rows = d.schedule.map(p => {
+    const done = left + 0.005 >= p.amount; left = Math.max(0, left - p.amount);
+    const st = done ? 'done' : (p.date < t ? 'late' : 'wait');
+    const r = Object.assign({}, p, {st}); if(!done && !next) next = r; return r;
+  });
+  return {rows, next};
+}
+function schedHTML(d){
+  const pl = schedPlan(d); if(!pl) return '';
+  const lab = {done:`<span class="pay-ok">✓ ${L('Оплачен','Төлөндү')}</span>`, late:`<span class="pay-late">${L('Просрочен','Мөөнөтү өттү')}</span>`, wait:`<span class="pay-wait">${L('Впереди','Алдыда')}</span>`};
+  const rows = pl.rows.map(r => `<tr${r === pl.next ? ' class="nextpay"' : ''}><td>${esc(dmy(r.date))}</td><td style="text-align:left;font-weight:600">${esc(money(r.amount, d.currency))}</td><td>${r === pl.next && r.st === 'wait' ? `<span class="pay-next">${L('Следующий','Кийинки')}</span>` : lab[r.st]}</td></tr>`).join('');
+  return `<h4 class="schedh">${L('График платежей','Төлөм графиги')}</h4><table class="rates sched"><tr><th>${L('До','Чейин')}</th><th>${L('Сумма','Сумма')}</th><th style="text-align:right">${L('Статус','Абалы')}</th></tr>${rows}</table>`;
+}
+/* Сводка в кабинете: где тур, сколько оплачено и что сделать дальше */
+async function loadSummary(){
+  const box = $('#sumRes'); if(!HAS('#sumRes')) return;
+  const {n, code} = creds();
+  if(!n || code.length !== 6){ box.innerHTML = ''; return; }
+  if(!CFG.appsScriptUrl){ box.innerHTML = `<div class="note">${L('Онлайн-проверку мы пока подключаем. Статус подскажет менеджер в WhatsApp.','Онлайн текшерүүнү азыр туташтырып жатабыз. Абалын менеджер WhatsAppта айтат.')}</div>`; return; }
+  box.innerHTML = `<div class="note">${L('Ищем ваш договор…','Келишимиңизди издеп жатабыз…')}</div>`;
+  let d; try{ d = await fetchStatus(); }catch(e){ box.innerHTML = `<div class="note err">${L('Не получилось загрузить. Попробуйте чуть позже.','Жүктөлгөн жок. Бир аздан кийин кайталаңыз.')}</div>`; return; }
+  if(!d.ok){ box.innerHTML = `<div class="note err">${esc(statusError(d))}</div>`; return; }
+  const idx = Math.max(0, STEPS.indexOf(d.status)), pl = schedPlan(d);
+  const dots = STEPS.map((x, i) => `<li class="${i < idx ? 'done' : i === idx ? 'cur' : ''}"><span>${esc(L(x, STEPS_KY[i]))}</span></li>`).join('');
+  let act;
+  if(idx === 0) act = ['#contract','ti-signature',L('Подписать договор','Келишимге кол коюу')];
+  else if(d.remaining > 0) act = ['#payPanel','ti-receipt',L('Прикрепить квитанцию об оплате','Төлөм квитанциясын тиркөө')];
+  else act = ['#trip','ti-plane-departure',L('Посмотреть поездку','Саякатты көрүү')];
+  const nextPay = pl && pl.next ? `<div class="note ${pl.next.st === 'late' ? 'err' : 'info'}" style="margin:0 0 14px">${pl.next.st === 'late' ? L('Платёж просрочен','Төлөмдүн мөөнөтү өттү') : L('Следующий платёж','Кийинки төлөм')}: <b>${esc(money(pl.next.amount, d.currency))}</b> ${L('до','чейин')} <b>${esc(dmy(pl.next.date))}</b></div>` : '';
+  box.innerHTML = `<div class="sum">
+    <p class="sumst">${L('Договор','Келишим')} <b>${esc(d.contract)}</b> · ${L('шаг','кадам')} ${idx + 1} ${L('из','/')} ${STEPS.length}: <b>${esc(L(STEPS[idx], STEPS_KY[idx]))}</b></p>
+    <ol class="stepper">${dots}</ol>
+    ${finHTML(d)}${nextPay}
+    ${d.comment ? `<div class="note info" style="margin:0 0 14px"><b>${L('Сообщение менеджера','Менеджердин билдирүүсү')}:</b> ${esc(d.comment)}</div>` : ''}
+    <a class="btn btn-y" href="${act[0]}" data-sumgo><i class="ti ${act[1]}" aria-hidden="true"></i>${act[2]}</a>
+  </div>`;
+}
+$('#sShow').onclick = () => { statusCache = {}; loadSummary(); if($('#cNum').value) loadTour(); loadPays(); };
+$('#sCode').addEventListener('input', () => { if($('#sCode').value.length === 6 && $('#sNum').value.trim()) $('#sShow').click(); });
+document.addEventListener('click', e => { const a = e.target.closest('[data-sumgo]'); if(!a) return; e.preventDefault(); const el = document.querySelector(a.getAttribute('href')); if(el) el.scrollIntoView({behavior:'smooth'}); });
 function sizeText(b){ return b > 1048576 ? (b/1048576).toFixed(1).replace('.',',') + ' МБ' : Math.max(1, Math.round(b/1024)) + ' КБ'; }
 function renderPays(){
   const box = $('#rPays');
@@ -629,7 +678,7 @@ function renderPays(){
   if(!remote.ok){ box.innerHTML = `<div class="note err">${esc(statusError(remote))}</div>`; return; }
   const ok = `<span class="pay-ok">✓ ${L('Оплата получена','Төлөм алынды')}</span>`, wait = `<span class="pay-wait">${L('На проверке','Текшерилүүдө')}</span>`;
   const rows = remote.payments.map(p => `<tr><td>${esc(dmy(p.date) || '—')}</td><td style="text-align:left;font-weight:600">${esc(money(p.amount, p.cur))}</td><td>${p.status === 'confirmed' ? ok : wait}</td></tr>`).join('');
-  box.innerHTML = finHTML(remote) + (rows ? `<table class="rates"><tr><th>${L('Дата','Күнү')}</th><th>${L('Сумма','Сумма')}</th><th style="text-align:right">${L('Статус','Абалы')}</th></tr>${rows}</table>` : `<p class="tiny" style="margin:0">${L('По этому договору пока нет оплат.','Бул келишим боюнча азырынча төлөмдөр жок.')}</p>`);
+  box.innerHTML = finHTML(remote) + schedHTML(remote) + (rows ? `<h4 class="schedh">${L('Ваши оплаты','Сиздин төлөмдөр')}</h4>` +  `<table class="rates"><tr><th>${L('Дата','Күнү')}</th><th>${L('Сумма','Сумма')}</th><th style="text-align:right">${L('Статус','Абалы')}</th></tr>${rows}</table>` : `<p class="tiny" style="margin:0">${L('По этому договору пока нет оплат.','Бул келишим боюнча азырынча төлөмдөр жок.')}</p>`);
 }
 async function loadPays(){
   remote = null;
@@ -669,7 +718,7 @@ $('#rSend').onclick = async () => {
   try{
     const files = await encryptAll(rFiles.map((f, i) => [f, 'receipt_' + (i + 1)]));
     await sendToScript({type:'receipt', contract:n, code, amount, currency:$('#rCur').value, payDate:$('#rDate').value, consent:true, keyId: await uploadKeyId(), files});
-    rFiles = []; renderRList(); $('#rAmount').value = ''; statusCache = {}; loadPays(); track('receipt_sent');
+    rFiles = []; renderRList(); $('#rAmount').value = ''; statusCache = {}; loadPays(); loadSummary(); track('receipt_sent');
     showNote(rMsg, L('Квитанция отправлена ✅ Менеджер проверит оплату и подтвердит её.','Квитанция жөнөтүлдү ✅ Менеджер төлөмдү текшерип, ырастайт.'), 'ok');
   }catch(err){ showNote(rMsg, sendError(err), 'err'); }
   finally{ btn.disabled = false; }
@@ -975,7 +1024,7 @@ function setLang(l, first){
   const md = document.getElementById('metaDesc'); if(md && PAGE === 'home') md.setAttribute('content', META[LANG].desc);
   OT.querySelectorAll('.lang button').forEach(b => b.setAttribute('aria-pressed', b.dataset.lang === LANG));
   applyStatic();
-  renderHero(); renderTours(); renderDest(); renderGet(); renderLetters(); renderCmp(); renderTeam(); renderReviews(); renderQuiz(); renderCalc(); renderMemo(); renderFaq(); renderPays(); renderRList();
+  renderHero(); renderTours(); renderDest(); renderGet(); renderLetters(); renderCmp(); renderTeam(); renderReviews(); renderQuiz(); renderCalc(); renderMemo(); renderFaq(); renderPays(); renderRList(); if(!first && PAGE === 'cabinet') loadSummary();
   setBurger(menu.classList.contains('open'));
   setWaHrefs();
   if($('#hoursBar').classList.contains('on')) $('#hoursText').textContent = hoursMsg();
@@ -985,7 +1034,7 @@ function setLang(l, first){
 setLang(LANG, true);
 mountVideo($('#aboutVideo'), CFG.aboutVideo); mountVideo($('#creditVideo'), CFG.creditVideo); mountVideo($('#bankVideo'), CFG.bankVideo); mountVideo($('#companyVideo'), CFG.companyVideo);
 hoursBar(); renderQR();
-if(PAGE === 'cabinet'){ if(['#contract','#trip','#payPanel'].includes(location.hash)) openClient(location.hash.slice(1)); else $('#clientZone').classList.remove('hidden'); if($('#cNum').value) loadTour(); if($('#rNum').value) loadPays(); }
+if(PAGE === 'cabinet'){ loadSummary(); if(['#contract','#trip','#payPanel'].includes(location.hash)) openClient(location.hash.slice(1)); else $('#clientZone').classList.remove('hidden'); if($('#cNum').value) loadTour(); if($('#rNum').value) loadPays(); }
 zoneOpen = true; requestAnimationFrame(sizeSig);
 /* Кабинет: подсвечиваем вкладку того раздела, который сейчас на экране */
 if(PAGE === 'cabinet' && 'IntersectionObserver' in window){

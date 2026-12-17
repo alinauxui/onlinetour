@@ -2,14 +2,14 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<script>if(/[?&]contract=/.test(location.search))location.replace('kabinet.html'+location.search+(location.hash||'#contract'));</script>
+<script>if(/[?&]contract=/.test(location.search))location.replace('kabinet.html'+location.search+(location.hash==='#contract'||!location.hash?'#summary':location.hash));</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ONLINETOUR.KG — туры из Бишкека, Алматы и Ташкента, рассрочка до 24 месяцев</title>
 <meta name="description" id="metaDesc" content="Турагентство ONLINETOUR.KG (ОсОО «АйСултан») в Бишкеке: горящие туры с вылетом из Бишкека, Алматы и Ташкента, рассрочка до 24 месяцев, помощь с визами, официальный договор. Офис на ул. Исы Ахунбаева, 109.">
 <meta name="theme-color" content="#FFD500">
 <!-- БЕЗОПАСНОСТЬ: страница может загружать скрипты только с этого сайта (библиотеки лежат в vendor/),
      а отправлять данные только в Google Apps Script. Если добавляете новый внешний сервис, впишите его сюда. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net; font-src 'self' data: https://fonts.gstatic.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https:; media-src 'self' https:; connect-src 'self' https://script.google.com https://script.googleusercontent.com; frame-src https://maps.google.com https://www.google.com https://www.youtube.com https://www.youtube-nocookie.com https://player.vimeo.com https://drive.google.com; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https:; media-src 'self' https:; connect-src 'self' https://script.google.com https://script.googleusercontent.com; frame-src https://maps.google.com https://www.google.com https://www.youtube.com https://www.youtube-nocookie.com https://player.vimeo.com https://drive.google.com; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <!-- АДРЕС САЙТА: после переезда на домен замените https://alinauxui.github.io/onlinetour/ на https://onlinetour.kg/ в 4 строках ниже -->
 <link rel="canonical" href="https://alinauxui.github.io/onlinetour/">
@@ -27,10 +27,8 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/png" href="img/favicon.png">
 <link rel="apple-touch-icon" href="img/favicon.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<link rel="stylesheet" href="css/fonts.css">
+<link rel="stylesheet" href="css/icons.css">
 <!-- АНАЛИТИКА (Шаг 7): вставьте сюда код Google Analytics 4 -->
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"TravelAgency","name":"ONLINETOUR.KG","legalName":"ОсОО «АйСултан»","taxID":"02901202410102","telephone":"+996559494962","image":"https://alinauxui.github.io/onlinetour/img/logo.png","url":"https://alinauxui.github.io/onlinetour/","address":{"@type":"PostalAddress","streetAddress":"ул. Исы Ахунбаева, 109","addressLocality":"Бишкек","addressCountry":"KG"}}
@@ -69,14 +67,6 @@
    <div><i class="ti ti-building-store" aria-hidden="true"></i><span data-i="tr2">Офис на<br>Исы Ахунбаева, 109</span></div>
    <div><i class="ti ti-credit-card" aria-hidden="true"></i><span data-i="tr3">Рассрочка<br>до 24 месяцев</span></div>
   </div>
- </div>
-</section>
-<section id="quiz">
- <div class="wrap">
-  <div class="eyebrow" data-i="qz_e">Не знаете, куда поехать?</div>
-  <h2 class="h2" data-i="qz_h">Поможем выбрать за минуту</h2>
-  <div class="qmeta"><i class="ti ti-clock" aria-hidden="true"></i><span data-i="qmeta">5 вопросов · 1 минута · без регистрации</span></div>
-  <div class="panel" id="quizBox"></div>
  </div>
 </section>
 <section id="hot" class="grey">
@@ -176,6 +166,7 @@
  </div>
 </footer>
 <div class="mbar" id="mbar">
+ <a class="btn btn-o" href="kabinet.html"><i class="ti ti-file-text" aria-hidden="true"></i><span data-i="cab_m">Кабинет</span></a>
  <a class="btn btn-o" href="tel:+996559494962"><i class="ti ti-phone" aria-hidden="true"></i><span data-i="call">Позвонить</span></a>
  <a class="btn btn-wa" href="#" data-wa="Здравствуйте! Хочу подобрать тур." data-wk="wa_pick" data-track="mbar"><i class="ti ti-brand-whatsapp" aria-hidden="true"></i>WhatsApp</a>
 </div>

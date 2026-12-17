@@ -1,0 +1,73 @@
+/* Иконки Tabler Icons 3.19.0 (MIT), только используемые на сайте. Шрифт лежит у нас: fonts/tabler-subset.woff2.
+   Новая иконка? Добавьте её символ сюда и в шрифт (или попросите разработчика пересобрать). */
+@font-face{font-family:"tabler-icons";font-style:normal;font-weight:400;font-display:block;src:url("../fonts/tabler-subset.woff2") format("woff2")}
+.ti {
+  font-family: "tabler-icons" !important;
+  speak: none;
+  font-style: normal;
+  font-weight: normal;
+  font-variant: normal;
+  text-transform: none;
+  line-height: 1;
+  /* Better Font Rendering */
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+.ti-arrow-right:before{content:"\ea1f"}
+.ti-beach:before{content:"\ef3d"}
+.ti-brand-instagram:before{content:"\ec20"}
+.ti-brand-whatsapp:before{content:"\ec74"}
+.ti-briefcase:before{content:"\ea46"}
+.ti-building-bank:before{content:"\ebe2"}
+.ti-building-store:before{content:"\ea4e"}
+.ti-calendar:before{content:"\ea53"}
+.ti-calendar-x:before{content:"\f832"}
+.ti-camera:before{content:"\ea54"}
+.ti-certificate:before{content:"\ed76"}
+.ti-check:before{content:"\ea5e"}
+.ti-circle-check:before{content:"\ea67"}
+.ti-clock:before{content:"\ea70"}
+.ti-credit-card:before{content:"\ea84"}
+.ti-device-mobile:before{content:"\ea8a"}
+.ti-download:before{content:"\ea96"}
+.ti-eraser:before{content:"\eb8b"}
+.ti-file-certificate:before{content:"\ed4d"}
+.ti-file-check:before{content:"\ea9c"}
+.ti-file-pencil:before{content:"\f039"}
+.ti-file-search:before{content:"\ed5d"}
+.ti-file-text:before{content:"\eaa2"}
+.ti-file-word:before{content:"\fef2"}
+.ti-first-aid-kit:before{content:"\ef5f"}
+.ti-hand-finger-right:before{content:"\ff4d"}
+.ti-headset:before{content:"\eb90"}
+.ti-heart:before{content:"\eabe"}
+.ti-id:before{content:"\eac3"}
+.ti-info-circle:before{content:"\eac5"}
+.ti-layout-dashboard:before{content:"\f02c"}
+.ti-lock:before{content:"\eae2"}
+.ti-luggage:before{content:"\efad"}
+.ti-map-2:before{content:"\eae7"}
+.ti-map-pin:before{content:"\eae8"}
+.ti-menu-2:before{content:"\ec42"}
+.ti-phone:before{content:"\eb09"}
+.ti-phone-call:before{content:"\eb05"}
+.ti-plane:before{content:"\eb6f"}
+.ti-plane-departure:before{content:"\eb9a"}
+.ti-player-play:before{content:"\ed46"}
+.ti-printer:before{content:"\eb0e"}
+.ti-puzzle:before{content:"\eb10"}
+.ti-receipt:before{content:"\edfd"}
+.ti-route:before{content:"\eb17"}
+.ti-search:before{content:"\eb1c"}
+.ti-send:before{content:"\eb1e"}
+.ti-shield-check:before{content:"\eb22"}
+.ti-signature:before{content:"\eee0"}
+.ti-star:before{content:"\eb2e"}
+.ti-trash:before{content:"\eb41"}
+.ti-user-heart:before{content:"\f7cd"}
+.ti-user-plus:before{content:"\eb4b"}
+.ti-users:before{content:"\ebf2"}
+.ti-users-group:before{content:"\fa21"}
+.ti-wallet:before{content:"\eb75"}
+.ti-world:before{content:"\eb54"}
+.ti-x:before{content:"\eb55"}
