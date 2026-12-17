@@ -77,6 +77,11 @@
    <input class="hp" id="hpField" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
    <p class="tiny" style="margin:10px 0 0" data-i="ru_note"></p>
    <div id="cTour" aria-live="polite" style="margin-top:14px;overflow-x:auto"></div>
+   <label for="tPaste" style="display:block;margin-top:16px;font-weight:700" data-i="tp_l">Сообщение от менеджера с туром</label>
+   <p class="tiny" style="margin:4px 0 8px" data-i="tp_s">Скопируйте сообщение, которое прислал менеджер (питание, направление, даты, отель, номер, цена), и вставьте сюда — условия и сумма сразу попадут в договор.</p>
+   <textarea class="inp" id="tPaste" rows="6" style="min-height:140px;resize:vertical" placeholder="🍽 AI - Все включено&#10;✈ из Бишкека → Вьетнам, Фукуок&#10;📅 17.12 на 🌙 7 ночей&#10;🌴 Отель 4*&#10;🛌 superior, 2 взрослых&#10;🔥 2 786 USD"></textarea>
+   <div class="note hidden" id="tPasteMsg" aria-live="polite"></div>
+   <div class="hidden" id="tPay" aria-live="polite"></div>
    <div class="ctitle" data-i="ct1">1. Данные заказчика</div>
    <div class="note info" data-i="ct_note"><b>Зачем фото паспорта?</b> Только чтобы не переписывать данные вручную. Фото уходит в агентство вместе с договором — туроператору оно нужно для брони. <b>Не хотите загружать?</b> Заполните поля сами, пришлите данные менеджеру в WhatsApp или подпишите договор у нас в офисе.</div>
    <label class="drop"><i class="ti ti-camera" aria-hidden="true"></i><span data-i="drop_t">Фото паспорта или скриншот из «Түндүк»</span>
@@ -167,15 +172,28 @@
    <details class="acc" style="border:1px solid var(--line);box-shadow:none">
     <summary><i class="ti ti-building-bank lead-i" aria-hidden="true"></i><span data-i="bt_h">Как оплатить на расчётный счёт компании</span></summary>
     <div class="accb grid" style="grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));gap:22px;align-items:start">
-     <div class="vvideo" id="bankVideo"><div><div class="play"><i class="ti ti-player-play" aria-hidden="true"></i></div><b data-i="vid">Видеоинструкция</b></div></div>
+     <div id="bankVideo" class="paymock" aria-label="Пример заполненного платежа" data-ia="aria-label:pm_al">
+      <div class="pm-phone">
+       <div class="pm-top"><i class="ti ti-chevron-left" aria-hidden="true"></i><b data-i="pm_t">Платёж по реквизитам</b></div>
+       <div class="pm-f"><small data-i="bq_rec">Получатель</small><b>ОсОО «АйСултан»</b></div>
+       <div class="pm-f"><small>ИНН</small><b>02901202410102</b></div>
+       <div class="pm-f"><small data-i="bq_bank">Банк</small><b>Демир Банк · БИК 118006</b></div>
+       <div class="pm-f"><small data-i="bq_acc">Расчётный счёт</small><b>1180000310810337</b></div>
+       <div class="pm-f"><small data-i="pm_sum">Сумма</small><b id="pmSum">—</b></div>
+       <div class="pm-f pm-hl"><small data-i="bq_pur">Назначение платежа</small><b class="pm-pur">Оплата по договору № …</b></div>
+       <div class="pm-btn" data-i="pm_go">Перевести</div>
+      </div>
+      <p class="tiny" style="margin:10px 0 0;text-align:center" data-i="pm_note">Так выглядит заполненный платёж в приложении банка. Названия полей в разных банках немного отличаются.</p>
+     </div>
      <div>
       <ol class="steps"><li data-i="bt1">Откройте приложение своего банка и выберите «Платёж по реквизитам».</li><li data-i="bt2">Укажите получателя — ОсОО «АйСултан» — и реквизиты из таблицы ниже.</li><li data-i="bt3">В назначении платежа напишите: «Оплата по договору № …» с вашим номером договора.</li><li data-i="bt4">Сохраните квитанцию и прикрепите её в форме выше.</li></ol>
       <table class="rates wrap-v">
-       <tbody><tr><td data-i="bq_rec">Получатель</td><td data-i="bq_recv">ОсОО «АйСултан»</td></tr>
-       <tr><td>ИНН</td><td>02901202410102</td></tr>
-       <tr><td data-i="bq_bank">Банк</td><td data-i="bq_bankv">ОАО «Демир Кыргыз Интернэшнл Банк»</td></tr>
-       <tr><td>БИК</td><td>118006</td></tr>
-       <tr><td data-i="bq_acc">Расчётный счёт</td><td>1180000310810337</td></tr>
+       <tbody><tr><td data-i="bq_rec">Получатель</td><td><span data-i="bq_recv">ОсОО «АйСултан»</span> <button type="button" class="cpy" aria-label="Скопировать" data-ia="aria-label:cpy"><i class="ti ti-copy" aria-hidden="true"></i></button></td></tr>
+       <tr><td>ИНН</td><td><span>02901202410102</span> <button type="button" class="cpy" aria-label="Скопировать" data-ia="aria-label:cpy"><i class="ti ti-copy" aria-hidden="true"></i></button></td></tr>
+       <tr><td data-i="bq_bank">Банк</td><td><span data-i="bq_bankv">ОАО «Демир Кыргыз Интернэшнл Банк»</span> <button type="button" class="cpy" aria-label="Скопировать" data-ia="aria-label:cpy"><i class="ti ti-copy" aria-hidden="true"></i></button></td></tr>
+       <tr><td>БИК</td><td><span>118006</span> <button type="button" class="cpy" aria-label="Скопировать" data-ia="aria-label:cpy"><i class="ti ti-copy" aria-hidden="true"></i></button></td></tr>
+       <tr><td data-i="bq_acc">Расчётный счёт</td><td><span>1180000310810337</span> <button type="button" class="cpy" aria-label="Скопировать" data-ia="aria-label:cpy"><i class="ti ti-copy" aria-hidden="true"></i></button></td></tr>
+       <tr><td data-i="bq_pur">Назначение платежа</td><td><span class="pm-pur">Оплата по договору № …</span> <button type="button" class="cpy" aria-label="Скопировать" data-ia="aria-label:cpy"><i class="ti ti-copy" aria-hidden="true"></i></button></td></tr>
       </tbody></table>
      </div>
     </div>

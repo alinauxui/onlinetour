@@ -441,3 +441,17 @@ html:has(body[data-page="cabinet"]){scroll-padding-top:140px}
 #ot .hero-cab b{font-size:16px}
 #ot .hero-cab small{color:var(--mu);font-weight:500}
 #ot .hero-cab>.ti:last-child{font-size:20px;color:var(--mu)}
+
+#ot .paymock{max-width:280px;width:100%;margin:0 auto}
+#ot .pm-phone{border:8px solid #1d2733;border-radius:30px;background:#f5f7fa;padding:14px 12px 16px;box-shadow:0 10px 30px rgba(13,63,120,.18)}
+#ot .pm-top{display:flex;align-items:center;gap:6px;font-size:14px;margin:0 0 10px;color:#1d2733}
+#ot .pm-f{background:#fff;border-radius:12px;padding:8px 10px;margin-top:6px;display:flex;flex-direction:column;gap:2px;border:1px solid #e7e8ea}
+#ot .pm-f small{font-size:11px;color:#7a7f87}
+#ot .pm-f b{font-size:13px;word-break:break-word}
+#ot .pm-hl{border:2px solid #FFD200;background:#fffbe6}
+#ot .pm-btn{margin-top:10px;background:#1769C2;color:#fff;border-radius:12px;text-align:center;padding:10px;font-weight:700;font-size:14px}
+#ot .cpy{border:1px solid var(--line);background:#fff;border-radius:8px;width:32px;height:32px;display:inline-grid;place-items:center;cursor:pointer;vertical-align:middle;margin-left:6px;color:#1769C2;flex:none}
+#ot .cpy.ok{color:#14883e;border-color:#14883e}
+#ot .rates.wrap-v td:last-child:has(.cpy){word-break:normal;overflow-wrap:anywhere}
+#ot .rates.wrap-v td:has(.cpy){display:flex;align-items:center;justify-content:flex-end;gap:6px;text-align:right}
+#ot .rates.wrap-v td:has(.cpy) span{flex:1 1 auto}

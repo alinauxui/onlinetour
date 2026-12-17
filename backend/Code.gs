@@ -79,6 +79,9 @@ function onOpen() {
     .addItem('Подключить Telegram', 'menuTelegram')
     .addItem('Отключить Telegram', 'menuTelegramOff')
     .addSeparator()
+    .addItem('Еженедельный бэкап: включить', 'menuBackupOn')
+    .addItem('Сделать бэкап сейчас', 'menuBackupNow')
+    .addSeparator()
     .addItem('Первая настройка', 'setup')
     .addToUi();
 }
@@ -118,11 +121,61 @@ function setup() {
 
 /** Добавляет строку договора с неугадываемым номером и кодом. */
 function menuNewContract() {
-  var row = newContract_();
-  var link = clientLink_(row.number, row.code);
-  SpreadsheetApp.getUi().alert('Договор ' + row.number + '\nКод клиента: ' + row.code +
-    '\n\nСсылка для клиента (отправьте её в WhatsApp):\n' + link +
-    '\n\nЗаполните в строке стоимость, валюту и условия тура.');
+  var ui = SpreadsheetApp.getUi();
+  var ans = ui.prompt('Новый договор', 'Вставьте описание тура, как вы отправляете его клиенту (питание, направление, даты, отель, номер, цена). ' +
+    'Условия и сумма сами впишутся в строку договора. Можно оставить пустым и заполнить строку вручную.', ui.ButtonSet.OK_CANCEL);
+  if (ans.getSelectedButton() !== ui.Button.OK) return;
+  var tour = parseTour_(ans.getResponseText());
+  var row = newContract_(tour);
+  ui.alert('Договор ' + row.number + '\nКод клиента: ' + row.code + '\n\n' + tourSummary_(tour) +
+    '\n\nСсылка для клиента (отправьте её в WhatsApp):\n' + clientLink_(row.number, row.code) +
+    (tourFilled_(tour) ? '\n\nПроверьте строку договора: при необходимости поправьте условия вручную.' : '\n\nЗаполните в строке стоимость, валюту и условия тура.'));
+}
+
+/**
+ * Разбирает описание тура, которое менеджер отправляет клиенту, например:
+ *   🍽 AI - Все включено
+ *   ✈ из Бишкека → Вьетнам, Фукуок
+ *   📅 17.12 на 🌙 7 ночей
+ *   🌴 Wyndham Garden Grandworld Phu Quoc 4*
+ *   🛌 superior garden view, 2 взрослых
+ *   🔥 2 786 USD
+ */
+function parseTour_(text) {
+  var t = {}, lines = String(text || '').split(/\r?\n/).map(function (l) { return l.trim(); }).filter(String);
+  var clean = function (l) { return l.replace(/[\u2600-\u27BF\uFE0F\u200D]|[\uD83C-\uDBFF][\uDC00-\uDFFF]/g, ' ').replace(/\s+/g, ' ').trim(); };
+  lines.forEach(function (raw) {
+    var l = clean(raw);
+    if (!l) return;
+    if (/🍽|питани|все включено|all inclusive|завтрак|\b(AI|UAI|BB|HB|FB|RO)\b/i.test(raw) && !t.meal) { t.meal = l; return; }
+    if (/✈|→|->|из [А-ЯЁ]/.test(raw) && !t.country) {
+      var parts = l.split(/\s*(?:→|->)\s*/);
+      if (parts.length > 1) { t.country = parts.slice(1).join(', '); t.flight = 'Перелёт ' + parts[0].replace(/^из/i, 'из'); }
+      else t.country = l;
+      return;
+    }
+    if (/📅|\d+\s*ноч|\d{1,2}\.\d{1,2}/i.test(raw) && !t.dates && !/(USD|EUR|KGS|сом|\$|€)/i.test(raw)) { t.dates = l.replace(/\s+на\s+/i, ', ').replace(/,\s*,/g, ','); return; }
+    if (/🔥|💰|💵|USD|EUR|KGS|RUB|сом|\$|€/i.test(raw) && !t.total) {
+      var m = l.replace(/[\s\u00A0]/g, '').match(/(\d+(?:[.,]\d+)?)/);
+      if (m) t.total = Number(m[1].replace(',', '.'));
+      t.currency = /EUR|€|евро/i.test(l) ? 'EUR' : /KGS|сом/i.test(l) ? 'KGS' : /RUB|руб/i.test(l) ? 'RUB' : 'USD';
+      return;
+    }
+    if (/🌴|🏨|отель|hotel|\d\*|\*\s*$/i.test(raw) && !t.hotel) { t.hotel = l; return; }
+    if (/🛌|🛏|взросл|реб[её]н|дет|номер|room|view|standard|superior|deluxe/i.test(raw) && !t.room) {
+      t.room = l;
+      var who = l.match(/\d+\s*взросл\S*(?:\s*\+?\s*,?\s*\d+\s*(?:реб|дет)\S*)?/i);
+      if (who) t.tourists = who[0];
+      return;
+    }
+  });
+  return t;
+}
+function tourFilled_(t) { return Object.keys(t || {}).length > 0; }
+function tourSummary_(t) {
+  if (!tourFilled_(t)) return 'Условия тура не распознаны.';
+  return [['Направление', t.country], ['Даты', t.dates], ['Отель', t.hotel], ['Номер', t.room], ['Питание', t.meal], ['Перелёт', t.flight], ['Туристов', t.tourists],
+    ['Стоимость', t.total ? formatMoney_(t.total) + ' ' + t.currency : '']].filter(function (x) { return x[1]; }).map(function (x) { return x[0] + ': ' + x[1]; }).join('\n');
 }
 
 function menuClientLink() {
@@ -139,7 +192,7 @@ function clientLink_(number, code) {
   return site + '?contract=' + encodeURIComponent(number) + '&code=' + encodeURIComponent(code) + '#summary';
 }
 
-function newContract_() {
+function newContract_(tour) {
   var sh = sheet_(SHEETS.contracts);
   var existing = {};
   sh.getDataRange().getValues().slice(1).forEach(function (r) { existing[normNumber_(r[0])] = true; });
@@ -152,6 +205,9 @@ function newContract_() {
   row[C['Статус']] = STEPS[0];
   row[C['Валюта']] = 'USD';
   row[C['Создан']] = new Date();
+  var t = tour || {}, put = function (col, v) { if (v !== undefined && v !== '') row[C[col]] = typeof v === 'string' ? cell_(v, 300) : v; };
+  put('Страна / направление', t.country); put('Даты / ночей', t.dates); put('Отель / категория', t.hotel); put('Номер / размещение', t.room);
+  put('Питание', t.meal); put('Перелёт / трансфер', t.flight); put('Туристов', t.tourists); put('Стоимость тура', t.total); put('Валюта', t.currency);
   sh.appendRow(row);
   return { number: number, code: code };
 }
@@ -444,6 +500,17 @@ function tgHandle_(token, chat, u) {
     tgCall_(token, 'sendMessage', { chat_id: chat, text: 'Ваш Telegram ID: ' + (msg.from && msg.from.id) + '\nЧтобы разрешить подтверждать оплаты только определённым людям, впишите ID через запятую в свойство скрипта TG_ADMINS.' });
     return;
   }
+  var nm = String(msg.text || '').match(/^\/(new|новый|dogovor)(@\w+)?\s*([\s\S]*)$/i);
+  if (nm) {
+    if (!tgCanConfirm_(token, chat, msg.from)) { tgCall_(token, 'sendMessage', { chat_id: chat, text: 'Создавать договоры могут только администраторы группы.' }); return; }
+    var src = nm[3] || (msg.reply_to_message && (msg.reply_to_message.text || msg.reply_to_message.caption)) || '';
+    var tr = parseTour_(src), nr = newContract_(tr);
+    log_('Telegram: создан договор (' + [msg.from.first_name, 'id ' + msg.from.id].join(' ') + ')', nr.number);
+    tgCall_(token, 'sendMessage', { chat_id: chat, parse_mode: 'HTML', disable_web_page_preview: true, text: '🆕 Договор ' + tag_(nr.number) + ' <b>' + nr.number + '</b>\nКод клиента: <code>' + nr.code + '</code>\n\n' +
+      esc_(tourSummary_(tr)) + '\n\nСсылка для клиента:\n' + esc_(clientLink_(nr.number, nr.code)) +
+      (tourFilled_(tr) ? '' : '\n\nЧтобы условия вписались сами: /new и ниже описание тура, или ответьте /new на сообщение с туром.') });
+    return;
+  }
   if (!msg.text || (msg.chat.type !== 'private' && !/OT-?[A-Z0-9]{4,12}/i.test(msg.text) && !/^\/(status|start)/.test(msg.text))) return;
   var num = String(msg.text || '').toUpperCase().match(/OT-?[A-Z0-9]{4,12}/);
   if (!num) { tgCall_(token, 'sendMessage', { chat_id: chat, text: 'Напишите номер договора (в группе: /status OT-7U5TXH) — пришлю статус и остаток. Все сообщения по договору: поиск по #OT и номеру без дефиса.' }); return; }
@@ -687,3 +754,45 @@ function dateStr_(v) {
 }
 function typeLabel_(t) { return { contract: 'Договор (онлайн)', signed_scan: 'Скан договора', receipt: 'Квитанция' }[t] || t; }
 function json_(obj) { return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON); }
+
+/* ===================== БЭКАП ТАБЛИЦЫ ===================== */
+// Раз в неделю копия всей Таблицы кладётся в папку «Onlinetour — бэкапы» на Диске владельца.
+// Хранятся последние BACKUP_KEEP копий, старые уходят в корзину Диска (30 дней можно восстановить).
+var BACKUP_KEEP = 12;
+
+function backupFolder_() {
+  var props = PropertiesService.getScriptProperties(), id = props.getProperty('BACKUP_FOLDER_ID');
+  if (id) { try { var f = DriveApp.getFolderById(id); if (!f.isTrashed()) return f; } catch (err) {} }
+  var folder = DriveApp.createFolder('Onlinetour — бэкапы Таблицы');
+  props.setProperty('BACKUP_FOLDER_ID', folder.getId());
+  return folder;
+}
+
+function weeklyBackup() {
+  var ss = SpreadsheetApp.getActive(), folder = backupFolder_();
+  var stamp = Utilities.formatDate(new Date(), 'Asia/Bishkek', 'yyyy-MM-dd HH-mm');
+  var copy = DriveApp.getFileById(ss.getId()).makeCopy('Бэкап ' + stamp + ' — ' + ss.getName(), folder);
+  var files = [], it = folder.getFiles();
+  while (it.hasNext()) files.push(it.next());
+  files.sort(function (a, b) { return b.getDateCreated() - a.getDateCreated(); });
+  files.slice(BACKUP_KEEP).forEach(function (f) { f.setTrashed(true); });
+  log_('Бэкап Таблицы: ' + copy.getName(), '');
+  return copy;
+}
+
+function ensureBackupTrigger_() {
+  var has = ScriptApp.getProjectTriggers().some(function (t) { return t.getHandlerFunction() === 'weeklyBackup'; });
+  if (!has) ScriptApp.newTrigger('weeklyBackup').timeBased().onWeekDay(ScriptApp.WeekDay.MONDAY).atHour(3).inTimezone('Asia/Bishkek').create();
+  return !has;
+}
+
+function menuBackupOn() {
+  ensureBackupTrigger_();
+  var copy = weeklyBackup();
+  SpreadsheetApp.getUi().alert('Готово. Каждый понедельник около 3:00 копия Таблицы будет сохраняться в папку «Onlinetour — бэкапы Таблицы» на вашем Google Диске (хранятся последние ' + BACKUP_KEEP + ').\n\nПервая копия уже сделана: ' + copy.getName());
+}
+
+function menuBackupNow() {
+  var copy = weeklyBackup();
+  SpreadsheetApp.getUi().alert('Копия сохранена: ' + copy.getName());
+}
