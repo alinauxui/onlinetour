@@ -41,7 +41,7 @@ var C_HEAD = ['Номер договора', 'Код клиента', 'Клие�
 // Клиент видит в кабинете, какие платежи уже закрыты, какой следующий и не просрочен ли он.
 var C = {}; C_HEAD.forEach(function (h, i) { C[h] = i; });
 
-var P_HEAD = ['Дата оплаты', 'Номер договора', 'Сумма', 'Валюта', 'Статус', 'Откуда', 'Файл квитанции', 'Заметка (для себя)', 'Получено'];
+var P_HEAD = ['Дата оплаты', 'Номер договора', 'Сумма', 'Валюта', 'Статус', 'Откуда', 'Файл квитанции', 'Заметка (для себя)', 'Получено', 'За что'];
 var I_HEAD = ['Время', 'Тип', 'Номер договора', 'Файлы', 'Ключ шифрования', 'Обработано'];
 var L_HEAD = ['Время', 'Телефон', 'Когда звонить', 'Сообщение', 'Язык', 'Страница'];
 var G_HEAD = ['Время', 'Событие', 'Номер договора'];
@@ -50,6 +50,8 @@ var G_HEAD = ['Время', 'Событие', 'Номер договора'];
 var STEPS = ['Заявка принята', 'Договор подписан', 'Предоплата получена', 'Тур подтверждён', 'Полная оплата', 'Документы готовы'];
 var PAY_STATUSES = ['На проверке', 'Подтверждено', 'Отклонено'];
 var CURRENCIES = ['USD', 'EUR', 'KGS'];
+// За что клиент платит (выбирает в кабинете); «Другое» — если ничего не подошло
+var PAY_PURPOSES = ['Предоплата', 'Доплата', 'Полная оплата', 'Виза', 'Страховка', 'Другое'];
 
 var LIMITS = {
   maxFiles: 12,                     // файлов за одну отправку
@@ -57,7 +59,8 @@ var LIMITS = {
   maxTotalBytes: 30 * 1024 * 1024,  // вся отправка
   maxFailsPerContract: 5,           // неверных кодов до блокировки
   lockSeconds: 15 * 60,             // блокировка номера
-  maxGetPerMinute: 120,             // все запросы статуса за минуту
+  maxGetPerMinute: 120,            // все запросы статуса за минуту
+  maxLitePerMinute: 30,            // просмотры оплат по одному номеру за минуту (все клиенты вместе)
   maxPostPerMinute: 30              // все отправки за минуту
 };
 
@@ -229,9 +232,11 @@ function saveDocuments_(d) {
   if (d.type === 'receipt') {
     var cur = CURRENCIES.indexOf(String(d.currency)) >= 0 ? String(d.currency) : found.currency;
     var payDate = /^\d{4}-\d{2}-\d{2}$/.test(String(d.payDate || '')) ? String(d.payDate) : Utilities.formatDate(new Date(), 'Asia/Bishkek', 'yyyy-MM-dd');
+    var purpose = PAY_PURPOSES.indexOf(String(d.purpose)) >= 0 ? String(d.purpose) : '';
     var psh = sheet_(SHEETS.payments);
-    psh.appendRow([payDate, number, amount, cur, PAY_STATUSES[0], 'Квитанция с сайта', urls.join('\n'), '', new Date()]);
-    tgReceipt_(psh.getLastRow(), number, amount, cur, payDate, saved);
+    if (!psh.getRange(1, P_HEAD.length).getValue()) psh.getRange(1, P_HEAD.length).setValue(P_HEAD[P_HEAD.length - 1]).setFontWeight('bold');
+    psh.appendRow([payDate, number, amount, cur, PAY_STATUSES[0], 'Квитанция с сайта', urls.join('\n'), '', new Date(), purpose]);
+    tgReceipt_(psh.getLastRow(), number, amount, cur, payDate, saved, purpose);
   } else if (STEPS.indexOf(found.status) < 1) {
     // Клиент прислал договор: двигаем статус на «Договор подписан»
     setContractCell_(found.row, 'Статус', STEPS[1]);
@@ -328,8 +333,8 @@ function payButtons_(row) {
   return JSON.stringify({ inline_keyboard: [[{ text: '✅ Подтвердить', callback_data: 'pay:' + row + ':ok' }, { text: '❌ Отклонить', callback_data: 'pay:' + row + ':no' }]] });
 }
 
-function tgReceipt_(row, number, amount, cur, payDate, saved) {
-  var caption = '💳 <b>Квитанция</b> · ' + tag_(number) + '\n' + formatMoney_(amount) + ' ' + cur + ' · оплата ' + dmy_(payDate) + '\nСтатус: На проверке';
+function tgReceipt_(row, number, amount, cur, payDate, saved, purpose) {
+  var caption = '💳 <b>Квитанция</b> · ' + tag_(number) + '\n' + formatMoney_(amount) + ' ' + cur + (purpose ? ' · ' + esc_(purpose) : '') + ' · оплата ' + dmy_(payDate) + '\nСтатус: На проверке';
   var first = true;
   saved.forEach(function (x) {
     var isImg = /^image\//.test(x.kind.mime), isFile = x.kind.ext !== 'otenc';
@@ -419,9 +424,30 @@ function plainKind_(b) {
 function doGet(e) {
   var p = (e && e.parameter) || {};
   if (overLimit_('get', LIMITS.maxGetPerMinute)) return json_({ ok: false, error: 'busy' });
+  // Без кода — только оплаты (даты, суммы, остаток, шаг): без имени, тура, сообщений и документов.
+  if (!p.code && p.lite === '1') {
+    if (overLimit_('lite', LIMITS.maxLitePerMinute)) return json_({ ok: false, error: 'busy' });
+    var byNum = findByNumber_(p.contract);
+    if (byNum.error) return json_({ ok: false, error: byNum.error });
+    var full = publicStatus_(byNum), lite = { ok: true, lite: true };
+    ['contract', 'status', 'step', 'currency', 'total', 'paid', 'remaining', 'receipts', 'payments', 'schedule'].forEach(function (k) { lite[k] = full[k]; });
+    return json_(lite);
+  }
   var found = findContract_(p.contract, p.code);
   if (found.error) return json_({ ok: false, error: found.error });
   return json_(publicStatus_(found));
+}
+
+/** Поиск только по номеру (для просмотра оплат без кода). Номер случайный, перебор ограничен LIMITS.maxLitePerMinute. */
+function findByNumber_(rawNumber) {
+  var number = normNumber_(rawNumber);
+  if (!/^OT-[A-Z0-9]{4,12}$/.test(number)) return { error: 'not_found' };
+  var rows = sheet_(SHEETS.contracts).getDataRange().getValues();
+  for (var i = 1; i < rows.length; i++) {
+    if (normNumber_(rows[i][C['Номер договора']]) !== number) continue;
+    return { number: number, row: i + 1, values: rows[i], status: String(rows[i][C['Статус']] || STEPS[0]), currency: String(rows[i][C['Валюта']] || 'USD') };
+  }
+  return { error: 'not_found' };
 }
 
 /** Минимум данных для клиента: без телефона, ФИО, ссылок на файлы и заметок. */
@@ -430,7 +456,7 @@ function publicStatus_(c) {
   var payments = sheet_(SHEETS.payments).getDataRange().getValues().slice(1)
     .filter(function (p) { return normNumber_(p[1]) === c.number && p[4] !== PAY_STATUSES[2]; })
     .map(function (p) {
-      return { date: dateStr_(p[0]), amount: parseAmount_(p[2]), cur: String(p[3] || c.currency), status: p[4] === PAY_STATUSES[1] ? 'confirmed' : 'pending' };
+      return { date: dateStr_(p[0]), amount: parseAmount_(p[2]), cur: String(p[3] || c.currency), status: p[4] === PAY_STATUSES[1] ? 'confirmed' : 'pending', purpose: PAY_PURPOSES.indexOf(String(p[9] || '')) >= 0 ? String(p[9]) : '' };
     })
     .sort(function (a, b) { return a.date < b.date ? -1 : 1; });
   var total = parseAmount_(r[C['Стоимость тура']]);

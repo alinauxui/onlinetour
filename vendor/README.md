@@ -9,6 +9,6 @@
 | `html2canvas.min.js` | html2canvas | 1.4.1 | MIT |
 | `qrcode.min.js` | qrcodejs | 1.0.0 | MIT |
 | `jszip.min.js` | JSZip (вписывает номер и код в договор Word) | 3.10.1 | MIT |
-| `tesseract/` | tesseract.js 5.1.1, tesseract.js-core 5.1.1, данные eng (4.0.0_best_int) | 5.1.1 | Apache-2.0 |
+| `tesseract/` | tesseract.js 5.1.1, tesseract.js-core 5.1.1, данные eng и rus (4.0.0_best_int, rus — из npm @tesseract.js-data/rus) | 5.1.1 | Apache-2.0 |
 
 Обновлять только осознанно: скачать новую версию из npm и проверить распознавание паспорта и PDF договора.

@@ -57,8 +57,9 @@
   <h1 class="h2" data-i="sum_h">Мой тур</h1>
   <div class="panel">
    <div class="fields"><div><label for="sNum" data-i="c_num">Номер договора</label><input class="inp" id="sNum" data-num placeholder="OT-XXXXXX" autocomplete="off" autocapitalize="characters" spellcheck="false"></div><div><label for="sCode" data-i="c_code">Код клиента</label><input class="inp" id="sCode" data-code inputmode="numeric" maxlength="6" placeholder="6 цифр" autocomplete="off"></div></div>
-   <button class="btn btn-y" type="button" id="sShow" style="margin-top:14px"><i class="ti ti-search" aria-hidden="true"></i><span data-i="sum_b">Показать мой тур</span></button>
-   <p class="tiny" style="margin:10px 0 0" data-i="code_note">Номер и код присылает менеджер. Код нужен, чтобы ваш договор не увидел никто другой.</p>
+   <label class="check"><input type="checkbox" id="sRemember"><span data-i="rem">Запомнить на этом телефоне (не включайте на чужом устройстве)</span></label>
+   <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px"><button class="btn btn-y" type="button" id="sShow"><i class="ti ti-search" aria-hidden="true"></i><span data-i="sum_b">Показать мой тур</span></button><button class="btn btn-o hidden" type="button" id="sOut"><i class="ti ti-x" aria-hidden="true"></i><span data-i="out">Выйти</span></button><button class="btn btn-o" type="button" id="sForgot"><i class="ti ti-brand-whatsapp" aria-hidden="true"></i><span data-i="forgot">Забыли код?</span></button></div>
+   <p class="tiny" style="margin:10px 0 0" data-i="code_note2">Номер и код присылает менеджер. Без кода по номеру видны только ваши оплаты. Код нужен, чтобы отправить квитанцию и увидеть данные тура.</p>
    <div id="sumRes" aria-live="polite"></div>
   </div>
  </div>
@@ -96,7 +97,7 @@
      <input type="file" id="pContract" accept="image/*,application/pdf" multiple></label>
     <ul class="files" id="pContractList"></ul>
     <label class="drop" style="margin-top:14px"><i class="ti ti-id" aria-hidden="true"></i><span data-i="pp_docs">Паспорта туристов и другие документы</span>
-     <small style="font-weight:500;color:var(--mu)" data-i="pp_docss">Фото разворота загранпаспорта каждого туриста, при необходимости — свидетельство о рождении.</small>
+     <small style="font-weight:500;color:var(--mu)" data-i="pp_docss">Фото разворота загранпаспорта каждого туриста или скриншот из «Түндүк», при необходимости — свидетельство о рождении.</small>
      <input type="file" id="pDocs" accept="image/*,application/pdf" multiple></label>
     <ul class="files" id="pDocsList"></ul>
     <label class="check"><input type="checkbox" id="pAgree"><span data-i="agree2">Я согласен(на) на обработку персональных данных по <a href="privacy.html">политике конфиденциальности</a></span></label>
@@ -106,8 +107,8 @@
    <div id="onlineMode">
    <div class="ctitle" data-i="ct1">1. Данные заказчика</div>
    <div class="note info" data-i="ct_note"><b>Зачем фото паспорта?</b> Только чтобы не переписывать данные вручную. Фото уходит в агентство вместе с договором — туроператору оно нужно для брони. <b>Не хотите загружать?</b> Заполните поля сами, пришлите данные менеджеру в WhatsApp или подпишите договор у нас в офисе.</div>
-   <label class="drop"><i class="ti ti-camera" aria-hidden="true"></i><span data-i="drop_t">Сфотографировать или загрузить паспорт</span>
-    <small style="font-weight:500;color:var(--mu)" data-i="drop_s">Снимите разворот целиком и без бликов: две нижние строки с символами «&lt;&lt;&lt;» должны быть видны.</small>
+   <label class="drop"><i class="ti ti-camera" aria-hidden="true"></i><span data-i="drop_t">Фото паспорта или скриншот из «Түндүк»</span>
+    <small style="font-weight:500;color:var(--mu)" data-i="drop_s">Подойдёт фото разворота загранпаспорта, ID-карты или скриншот документа из приложения «Түндүк». Снимайте целиком и без бликов — данные заполнятся сами.</small>
     <input type="file" id="cFile" accept="image/*"></label>
    <div class="note hidden" id="cOcr" aria-live="polite"></div>
    <div class="fields" style="margin-top:16px">
@@ -152,6 +153,7 @@
     <input type="file" id="rFile" accept="image/*,application/pdf" multiple=""></label>
    <ul class="files" id="rList"></ul>
    <div class="fields" style="margin-top:14px">
+    <div><label for="rFor" data-i="r_for">За что платёж</label><select class="inp" id="rFor"><option value="Предоплата" data-i="pf1">Предоплата</option><option value="Доплата" data-i="pf2">Доплата</option><option value="Полная оплата" data-i="pf3">Полная оплата</option><option value="Виза" data-i="pf4">Виза</option><option value="Страховка" data-i="pf5">Страховка</option><option value="Другое" data-i="pf6">Другое</option></select></div>
     <div><label for="rAmount" data-i="r_amount">Сумма оплаты</label><input class="inp" id="rAmount" type="number" inputmode="decimal" min="0" step="any"></div>
     <div><label for="rCur" data-i="r_cur">Валюта</label><select class="inp" id="rCur"><option value="USD">USD</option><option value="EUR">EUR</option><option value="KGS">сом</option></select></div>
     <div><label for="rDate" data-i="r_date">Дата оплаты</label><input class="inp" id="rDate" type="date"></div>
