@@ -79,7 +79,7 @@ const KY = {
   c_num:'Келишимдин номери', ru_note:'Эскертүү: келишимдин тексти расмий юридикалык документ катары орус тилинде түзүлөт.',
   ct1:'1. Буйрутмачынын маалыматтары',
   ct_note:'<b>Паспорттун сүрөтү эмне үчүн керек?</b> Маалыматтарды кол менен көчүрбөө үчүн гана. Сүрөт келишим менен бирге агенттикке жөнөтүлөт — ал туроператорго брондоо үчүн керек. <b>Жүктөгүңүз келбейби?</b> Талааларды өзүңүз толтуруңуз, маалыматтарды менеджерге WhatsApp аркылуу жөнөтүңүз же келишимге биздин кеңседе кол коюңуз.',
-  drop_t:'Паспорттун сүрөтү же «Түндүк» скриншоту', drop_s:'Эл аралык паспорттун, ID-картанын ачылышынын сүрөтү же «Түндүк» тиркемесиндеги документтин скриншоту ылайыктуу. Толугу менен, жаркылдатпай тартыңыз — маалыматтар өзү толтурулат.',
+  drop_t:'Паспорттун сүрөтү же «Түндүк» скриншоту', drop_s:'Эл аралык паспорттун, ID-картанын ачылышынын сүрөтү же «Түндүк» тиркемесиндеги документтин скриншоту ылайыктуу. ID-картанын эки тарабын тең кезек менен жүктөңүз. Толугу менен, жаркылдатпай тартыңыз — маалыматтар өзү толтурулат.',
   f_sur:'Фамилиясы (паспорттогудай)', f_name:'Аты (паспорттогудай)', f_pass:'Паспорттун номери', f_birth:'Туулган күнү', f_exp:'Паспорттун жарактуу мөөнөтү',
   f_nat:'Жарандыгы', f_addr:'Жашаган дареги', f_email:'Электрондук почта (милдеттүү эмес)', dmy:'КК.АА.ЖЖЖЖ',
   ct2:'2. Ким барат', c_self:'Мен да барам (№1 турист — жогорудагы паспорттун маалыматтары)', c_add:'Турист кошуу', ct3:'3. Кол тамга',
@@ -179,14 +179,14 @@ Object.assign(KY, {
   code_note:'Номерди жана кодду менеджер жөнөтөт. Код сиздин келишимиңизди башка эч ким көрбөшү үчүн керек.',
   enc_badge:'🔒 Документтер жана маалыматтар жөнөтүүдөн мурун телефонуңузда шифрленет. Аларды агенттик гана ача алат.',
   m_online:'Онлайн толтуруу', m_paper:'Word жүктөп, скан жүктөө',
-  pp1:'1. Келишимди жүктөп алыңыз', pp_dl:'Менин келишимимди жүктөө (Word)',
-  pp_s1:'Келишимдин номерин, аты-жөнүңүздү, паспорт маалыматтарын жана телефонуңузду жазыңыз (Word же басылган барагына калем менен).',
+  pp1:'2. Келишимди жүктөп алыңыз', pp_dl:'Менин келишимимди жүктөө (Word)',
+  pp_s1:'Келишимдеги маалыматтарыңызды текшериңиз. Эгер бир нерсе жетишпесе, Word файлына же басылган барагына калем менен жазыңыз.',
   pp_s2:'Туристтердин аттарын текшериңиз: эл аралык паспорттогудай болушу керек.',
   pp_s3:'Кол коюп, бардык барактарын сүрөткө тартыңыз же сканерлеңиз.',
-  pp2:'2. Кол коюлган келишимди жана документтерди жүктөңүз', pp_name:'Фамилиясы жана аты',
+  pp2:'3. Кол коюлган келишимди жана документтерди жүктөңүз', pp_name:'Фамилиясы жана аты',
   pp_ct:'Кол коюлган келишим', pp_cts:'PDF же бардык барактардын сүрөтү. Бир нече файл тандасаңыз болот.',
   pp_docs:'Туристтердин паспорттору жана башка документтер', pp_docss:'Ар бир туристтин эл аралык паспортунун сүрөтү же «Түндүк» скриншоту, керек болсо — туулгандыгы тууралуу күбөлүк.',
-  pp_send:'Шифрлеп жөнөтүү', pp_dl_note:'Жүктөлгөн келишимге келишимдин номери, кардардын коду жана турдун шарттары дароо жазылат.', r_amount:'Төлөмдүн суммасы', r_cur:'Валюта', r_date:'Төлөм күнү'
+  pp_send:'Шифрлеп жөнөтүү', pp_dl_note:'Келишимге номер, кардардын коду, турдун шарттары жана 1-пункттагы маалыматтарыңыз — аты-жөнү, паспорт, туулган күнү, телефон — дароо жазылат.', c_docx:'Word форматында жүктөө', r_amount:'Төлөмдүн суммасы', r_cur:'Валюта', r_date:'Төлөм күнү'
 });
 /* Номер и код вводятся один раз: все поля номера (data-num) и кода (data-code) синхронизируются */
 const numInputs = [...document.querySelectorAll('[data-num]')], codeInputs = [...document.querySelectorAll('[data-code]')];
@@ -594,7 +594,7 @@ $('#askForm').addEventListener('submit', async e => {
 $('#aPhone').addEventListener('input', () => $('#aRes').classList.add('hidden'));
 $('#mapBtn').onclick = () => { $('#mapBox').innerHTML = '<iframe title="ONLINETOUR.KG" src="https://maps.google.com/maps?q=%D0%91%D0%B8%D1%88%D0%BA%D0%B5%D0%BA%2C%20%D1%83%D0%BB.%20%D0%98%D1%81%D1%8B%20%D0%90%D1%85%D1%83%D0%BD%D0%B1%D0%B0%D0%B5%D0%B2%D0%B0%20109&z=16&output=embed"></iframe>'; };
 const cMsg = $('#cMsg'), cOcr = $('#cOcr');
-let passportJpeg = '', pdfBlob = null, tour = null, gCount = 0, zoneOpen = false;
+let passportJpegs = [], pdfBlob = null, tour = null, gCount = 0, zoneOpen = false;
 function openClient(which){
   if(!HAS('#clientZone')){ location.href = 'kabinet.html#' + which; return; }
   $('#clientZone').classList.remove('hidden');
@@ -789,18 +789,26 @@ function parseMRZ(text){
 function docNo(raw){ const v = String(raw || '').toUpperCase().replace(/[\s№-]/g,''); if(/^(ID|AC|AN|PE)\d{7}$/.test(v)) return v; if(/^[I1L|][D0O]\d{7}$/.test(v)) return 'ID' + v.slice(2); if(/^A[CN]\d{7}$/.test(v)) return v; return ''; }
 function parseFields(text){
   const lines = text.split('\n').map(l => l.replace(/\s+/g,' ').trim()).filter(Boolean);
-  const after = re => { for(let i = 0; i < lines.length; i++){ if(re.test(lines[i])){ const rest = lines[i].replace(re,'').replace(/^[\s:/.-]+/,'').trim(); if(rest.length > 1 && !/[a-zа-я]{3,}\s*\/|:$/.test(rest)) return rest; if(lines[i+1]) return lines[i+1]; } } return ''; };
-  const dates = (text.match(/\b\d{2}[.\/-]\d{2}[.\/-]\d{4}\b/g) || []).map(d => d.replace(/[\/-]/g,'.'));
-  const word = s => (s.match(/[A-ZА-ЯЁӨҮҢ][A-ZА-ЯЁӨҮҢa-zа-яёөүң-]+/) || [''])[0].toUpperCase();
+  // строка-значение: буквы почти все заглавные (подписи полей пишутся строчными: «Аты / Имя / Name»)
+  const isValue = l => { if(/\d{2}[.\/-]\d{2}[.\/-]\d{4}/.test(l)) return true; const a = l.replace(/[^A-Za-zА-Яа-яЁёӨөҮүҢң]/g,''); return a.length >= 2 && a.replace(/[a-zа-яёөүң]/g,'').length / a.length > 0.8; };
+  const after = (re, skip) => { for(let i = 0; i < lines.length; i++){ if(!re.test(lines[i]) || (skip && skip.test(lines[i]))) continue;
+      const rest = lines[i].replace(re,'').replace(/^[\s:/.-]+/,'').trim(); if(rest && isValue(rest) && !/\//.test(rest.replace(/^[^/]*\/\s*[A-Z]/,''))) return rest;
+      for(let j = i + 1; j < Math.min(lines.length, i + 4); j++) if(isValue(lines[j])) return lines[j]; } return ''; };
+  // «АЛИНА / ALINA» → берём латиницу (как в загранпаспорте), иначе кириллицу
+  const word = s => { const parts = String(s).split('/').map(x => x.trim()); const lat = parts.find(x => /^[A-Z][A-Z' -]{1,}$/.test(x)); const v = lat || parts.find(x => /[A-ZА-ЯЁӨҮҢ]{2,}/.test(x)) || ''; return (v.match(/[A-ZА-ЯЁӨҮҢ][A-ZА-ЯЁӨҮҢ'-]+(?: [A-ZА-ЯЁӨҮҢ][A-ZА-ЯЁӨҮҢ'-]+)?/) || [''])[0]; };
+  const date = s => (String(s).match(/\d{2}[.\/-]\d{2}[.\/-]\d{4}/) || [''])[0].replace(/[\/-]/g,'.');
+  const dates = (text.match(/\d{2}[.\/-]\d{2}[.\/-]\d{4}/g) || []).map(d => d.replace(/[\/-]/g,'.'));
+  const issued = /дата выдачи|берилген|date of issue/i.test(text);   // оборотная сторона: даты выдачи и окончания, даты рождения нет
   const r = {
-    surname: word(after(/фамили[яы]с?ы?|surname/i)),
-    name: word(after(/^(имя|аты|given names?|name)(?=$|[\s:\/])/i)),
-    pass: docNo(after(/номер документа|документтин номери|document no|паспорт №|№ документа/i)) || docNo((text.toUpperCase().replace(/\s/g,'').match(/(?:ID|AC|AN|PE|[I1][D0])\d{7}/) || [''])[0]),
-    birth: (after(/дата рождения|туулган|date of birth/i).match(/\d{2}[.\/-]\d{2}[.\/-]\d{4}/) || [dates[0] || ''])[0].replace(/[\/-]/g,'.'),
-    exp: (after(/срок действия|жарактуу|date of expiry|действителен до/i).match(/\d{2}[.\/-]\d{2}[.\/-]\d{4}/) || [dates.length > 1 ? dates[dates.length-1] : ''])[0].replace(/[\/-]/g,'.'),
-    nat: /KGZ|кыргыз|кырг/i.test(text) ? 'KGZ' : ''
+    surname: word(after(/фамили[яы]|surname/i)),
+    name: word(after(/(^|[\s\/])(аты|имя|given names?|name)(?=$|[\s:\/])/i, /атасы|отчеств|patronym/i)),
+    pass: docNo(after(/номер документа|документтин номери|document n|card n|паспорт №|№ документа/i)) || docNo((text.toUpperCase().replace(/\s/g,'').match(/(?:ID|AC|AN|PE|[I1][D0])\d{7}/) || [''])[0]),
+    birth: date(after(/дата рождения|туулган|date of birth/i)) || (issued ? '' : dates[0] || ''),
+    exp: date(after(/срок действия|жарактуу|date of expiry|действителен до|expiry/i)) || (!issued && dates.length > 1 ? dates[dates.length-1] : ''),
+    nat: /KGZ|кыргыз|кырг|kyrgyz/i.test(text) ? 'KGZ' : ''
   };
-  return (r.surname && (r.birth || r.pass)) ? r : null;
+  // лицевая сторона даёт имя и дату рождения, оборотная — номер и срок: годится любая
+  return (r.surname && r.birth) || r.pass || r.exp ? r : null;
 }
 function rotCanvas(src, deg){ if(!deg) return src; const c = document.createElement('canvas'), s = deg % 180 !== 0; c.width = s ? src.height : src.width; c.height = s ? src.width : src.height; const g = c.getContext('2d'); g.translate(c.width/2, c.height/2); g.rotate(deg * Math.PI / 180); g.drawImage(src, -src.width/2, -src.height/2); return c; }
 function cropCanvas(src, fromY){ const c = document.createElement('canvas'), top = Math.floor(src.height * fromY); c.width = src.width; c.height = src.height - top; c.getContext('2d').drawImage(src, 0, top, src.width, c.height, 0, 0, c.width, c.height); return c; }
@@ -829,13 +837,16 @@ $('#cFile').addEventListener('change', async e => {
   const f = e.target.files[0]; if(!f) return;
   cOcr.classList.remove('hidden'); showNote(cOcr, L('Читаем данные с фото… Это займёт 10–40 секунд.','Сүрөттөн маалыматтарды окуп жатабыз… Бул 10–40 секунд убакыт алат.'));
   try{
-    passportJpeg = (await fileToCanvas(f)).toDataURL('image/jpeg', 0.8).split(',')[1];
+    const jpg = (await fileToCanvas(f)).toDataURL('image/jpeg', 0.8).split(',')[1];
+    if(!passportJpegs.includes(jpg)){ passportJpegs.push(jpg); if(passportJpegs.length > 3) passportJpegs.shift(); }
     await loadScript('vendor/tesseract/tesseract.min.js');
     const m = await readDocument(f, t => { if(t) showNote(cOcr, t); });
     if(!m){ showNote(cOcr, L('Не получилось прочитать снимок. Заполните поля вручную или загрузите фото почётче: разворот паспорта целиком, без бликов, или скриншот из «Түндүк».','Сүрөттү окуй алган жокпуз. Талааларды кол менен толтуруңуз же тагыраак сүрөт жүктөңүз: паспорттун ачылышы толугу менен, жаркылдабай, же «Түндүк» скриншоту.'), 'err'); return; }
     const set = (id, v) => { if(v) $(id).value = v; };
     set('#cSurname', m.surname); set('#cName', m.name); set('#cPass', m.pass); set('#cBirth', m.birth); set('#cExp', m.exp); set('#cNat', m.nat);
-    showNote(cOcr, L('Готово! Проверьте данные — программа может ошибиться — и допишите недостающее.','Даяр! Маалыматтарды текшериңиз — программа жаңылышы мүмкүн — жана жетишпегенин толуктаңыз.'), 'ok');
+    const need = !$('#cPass').value || !$('#cExp').value ? L(' Номера документа и срока здесь нет — загрузите вторую сторону карты, и они добавятся.',' Документтин номери жана мөөнөтү бул жерде жок — картанын экинчи тарабын жүктөңүз, алар кошулат.') : (!$('#cSurname').value ? L(' Теперь загрузите лицевую сторону с фамилией.',' Эми фамилиясы бар бетин жүктөңүз.') : '');
+    showNote(cOcr, L('Готово! Проверьте данные — программа может ошибиться — и допишите недостающее.','Даяр! Маалыматтарды текшериңиз — программа жаңылышы мүмкүн — жана жетишпегенин толуктаңыз.') + need + L(' Данные сразу попадут в договор: нажмите «Посмотреть договор».',' Маалыматтар дароо келишимге түшөт: «Келишимди көрүү» баскычын басыңыз.'), 'ok');
+    refreshDocs();
   }catch(err){ showNote(cOcr, L('Не получилось прочитать фото: ','Сүрөттү окуй алган жокпуз: ') + err.message + L('. Заполните поля вручную.','. Талааларды кол менен толтуруңуз.'), 'err'); }
   finally{ if(ocrW){ ocrW.w.terminate(); ocrW = null; } }
 });
@@ -865,7 +876,7 @@ function validate(c, needSign){
   for(const [k,ru,ky] of [['surname','фамилию','Фамилияңызды'],['name','имя','Атыңызды'],['pass','номер паспорта','Паспорттун номерин'],['birth','дату рождения','Туулган күнүңүздү'],['addr','адрес','Дарегиңизди']]) if(!c[k]) return L('Впишите ' + ru + '.', ky + ' жазыңыз.');
   if(!phoneOk(c.phone)) return L('Проверьте телефон: после +996 должно быть 9 цифр.','Телефонду текшериңиз: +996дан кийин 9 сан болушу керек.');
   if(!group(c).length) return L('Укажите хотя бы одного туриста.','Жок дегенде бир туристти көрсөтүңүз.');
-  if(needSign){ if(CFG.appsScriptUrl && !passportJpeg) return L('Прикрепите фото паспорта (пункт 1) — без него менеджер не сможет оформить тур.','Паспорттун сүрөтүн тиркеңиз (1-пункт) — ансыз менеджер турду тариздей албайт.'); if(!signed) return L('Поставьте подпись в поле выше.','Жогорудагы талаага кол коюңуз.'); if(!$('#cAgree1').checked || !$('#cAgree2').checked) return L('Отметьте обе галочки с согласием.','Макулдук белгилеринин экөөнү тең коюңуз.'); }
+  if(needSign){ if(CFG.appsScriptUrl && !passportJpegs.length) return L('Прикрепите фото паспорта (пункт 1) — без него менеджер не сможет оформить тур.','Паспорттун сүрөтүн тиркеңиз (1-пункт) — ансыз менеджер турду тариздей албайт.'); if(!signed) return L('Поставьте подпись в поле выше.','Жогорудагы талаага кол коюңуз.'); if(!$('#cAgree1').checked || !$('#cAgree2').checked) return L('Отметьте обе галочки с согласием.','Макулдук белгилеринин экөөнү тең коюңуз.'); }
   return '';
 }
 const MONTHS = ['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
@@ -930,10 +941,15 @@ function docHTML(c, t, sigImg, sample){
 <td><b>ЗАКАЗЧИК</b><br>ФИО: ${fio}<br>Паспорт / ID: ${c.pass ? esc(c.pass) : '________________'}<br>Телефон: ${c.phone && phoneOk(c.phone) ? esc(c.phone) : '________________'}<br>Электронная почта: ${c.email ? esc(c.email) : '________________'}<br><br>С условиями Договора ознакомлен(а), согласен(на), экземпляр получил(а).<br><br>Подпись: ${sigImg || '______________'}<br>Дата: ${dateLine}${sample ? '' : `<br><small>Подписано электронно на сайте onlinetour.kg: ${esc(stamp)} (время Бишкека)</small>`}</td></tr></table>
 <p style="text-align:center;font-size:12px;color:#555">ОсОО «АйСултан» | Договор об оказании услуг по бронированию туристского продукта</p>`;
 }
-function buildDoc(c){ $('#cDoc').innerHTML = docHTML(c, tour || {}, signed ? `<img src="${sig.toDataURL('image/png')}" alt="Подпись заказчика">` : '', false); $('#cDoc').classList.remove('hidden'); }
+function buildDoc(c, box = '#cDoc'){ $(box).innerHTML = docHTML(c, tour || {}, signed && box === '#cDoc' ? `<img src="${sig.toDataURL('image/png')}" alt="Подпись заказчика">` : '', false); $(box).classList.remove('hidden'); }
+function refreshDocs(){ ['#cDoc','#pDoc'].forEach(b => { if(!$(b).classList.contains('hidden')) buildDoc(client(), b); }); }
+let docTimer = 0; $('#clientZone').addEventListener('input', e => { if(e.target.closest('.doc')) return; clearTimeout(docTimer); docTimer = setTimeout(refreshDocs, 250); });
+$('#clientZone').addEventListener('change', e => { if(e.target.type === 'checkbox') refreshDocs(); });
 const EMPTY = {contract:'', surname:'', name:'', pass:'', birth:'', exp:'', nat:'', addr:'', phone:'', email:'', self:false};
 $('#sampleAcc').addEventListener('toggle', () => { if($('#sampleAcc').open && !$('#sampleDoc').innerHTML) $('#sampleDoc').innerHTML = docHTML(EMPTY, {}, '', true); });
-$('#cPreview').onclick = () => { const c = client(), er = validate(c, false); cMsg.classList.remove('hidden'); if(er){ showNote(cMsg, er, 'err'); return; } cMsg.classList.add('hidden'); buildDoc(c); $('#cDoc').scrollIntoView({behavior:'smooth'}); };
+function previewInto(box){ const c = client(); buildDoc(c, box); $(box).scrollIntoView({behavior:'smooth'}); track('contract_preview'); }
+$('#cPreview').onclick = () => { cMsg.classList.add('hidden'); previewInto('#cDoc'); };
+$('#pPreview').onclick = () => previewInto('#pDoc');
 function findCut(ctx, y, w, min){ for(let yy = y; yy > Math.max(min + 200, y - 400); yy--){ const row = ctx.getImageData(0, yy, w, 1).data; let dark = 0, n = 0; for(let i = 0; i < row.length; i += 16){ n++; if(row[i] < 200) dark++; } if(dark / n < 0.02) return yy; } return y; }
 async function makePdf(src){
   await loadScript('vendor/html2canvas.min.js');
@@ -957,6 +973,7 @@ async function makePdf(src){
     return pdf;
   } finally { stage.remove(); }
 }
+function passportFiles(){ return passportJpegs.map((b, i) => new File([Uint8Array.from(atob(b), ch => ch.charCodeAt(0))], 'passport_' + (i + 1) + '.jpg', {type:'image/jpeg'})); }
 function saveBlob(blob, name){ const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); }
 $('#sampleDl').onclick = async () => {
   const msg = $('#sampleMsg'); msg.classList.remove('hidden'); showNote(msg, L('Готовим PDF…','PDF даярдап жатабыз…'), 'info');
@@ -975,7 +992,7 @@ $('#cSend').onclick = async () => {
       showNote(cMsg, L('Шифруем и отправляем…','Шифрлеп, жөнөтүп жатабыз…'), 'info');
       const items = [[jsonBlob({contract:c.contract, client:c, group:group(c), tour:tour, signedAt:bishkekNow().toLocaleString('ru-RU'), lang:LANG}, 'anketa_' + c.contract + '.json'), 'anketa'],
         [new File([pdfBlob], 'Dogovor_' + c.contract + '.pdf', {type:'application/pdf'}), 'contract_pdf']];
-      if(passportJpeg) items.push([new File([Uint8Array.from(atob(passportJpeg), ch => ch.charCodeAt(0))], 'passport.jpg', {type:'image/jpeg'}), 'passport']);
+      passportFiles().forEach((f, i) => items.push([f, 'passport_' + (i + 1)]));
       await sendToScript({type:'contract', contract:c.contract, code:creds().code, consent:true, keyId: await uploadKeyId(), files: await encryptAll(items)});
       sent = true;
     }
@@ -1026,7 +1043,7 @@ function renderPList(kind){
 }));
 /* Именной договор Word: номер, код клиента и условия тура вписываются прямо в файл, в браузере */
 const DOCX_ROWS = {'Страна / направление':'country', 'Даты поездки / количество ночей':'dates', 'Туроператор':'operator', 'Отель / категория':'hotel', 'Категория номера / размещение':'room', 'Питание':'meal', 'Перелёт / трансфер':'flight', 'Иные включённые услуги':'extra', 'Количество туристов':'tourists', 'Общая стоимость и валюта':'price'};
-async function personalDocx(d, code){
+async function personalDocx(d, code, c){
   await loadScript('vendor/jszip.min.js');
   const zip = await JSZip.loadAsync(await (await fetch('files/dogovor-onlinetour.docx')).arrayBuffer());
   const W = 'http://schemas.openxmlformats.org/wordprocessingml/2006/main';
@@ -1049,39 +1066,66 @@ async function personalDocx(d, code){
     if(!val) return;
     const p = cells[1].getElementsByTagNameNS(W, 'p')[0]; if(p && !text(p).trim()) p.appendChild(run(val, {size:18}));
   });
-  // 3. Стоимость в п. 3.1
+  // 3. Данные заказчика: преамбула, состав группы (п. 1.3) и подписи
+  if(c){
+    const fio = (c.surname + ' ' + c.name).trim();
+    const idDoc = c.pass ? ['паспорт № ' + c.pass, c.exp && 'действителен до ' + c.exp, c.nat && 'гражданство ' + c.nat, c.birth && 'дата рождения ' + c.birth, c.addr && 'адрес: ' + c.addr].filter(Boolean).join(', ') : '';
+    const pre = paras.find(p => /гражданин/.test(text(p)) && /удостоверяющий личность/.test(text(p)));
+    if(pre && (fio || idDoc)){
+      const ts = [...pre.getElementsByTagNameNS(W, 't')], i = ts.findIndex(t => /ка\) _+/.test(t.textContent));
+      if(i >= 0){
+        ts[i].textContent = ts[i].textContent.replace(/_+(, документ, удостоверяющий личность: )_+/, (m0, mid) => (fio || '______________________________') + mid + (idDoc || '______________________________'));
+        if(idDoc && ts[i + 1]) ts[i + 1].textContent = ts[i + 1].textContent.replace(/^_+/, '');
+      }
+    }
+    const g = group(c);
+    [...xml.getElementsByTagNameNS(W, 'tr')].forEach(tr => {
+      const cells = [...tr.childNodes].filter(n => n.localName === 'tc'); if(cells.length !== 4) return;
+      const p = g[parseInt(text(cells[0]), 10) - 1]; if(!p) return;
+      [p.fio, p.birth, p.pass].forEach((val, k) => { const pp = cells[k + 1].getElementsByTagNameNS(W, 'p')[0]; if(val && pp && !text(pp).trim()) pp.appendChild(run(val, {size:18})); });
+    });
+    const fill = [[/^ФИО: _+/, fio && 'ФИО: ' + fio], [/^: _+$/, c.pass && ': ' + c.pass], [/^Телефон: _+/, phoneOk(c.phone) && 'Телефон: ' + c.phone], [/^Электронная почта: _+/, c.email && 'Электронная почта: ' + c.email]];
+    const sigCell = [...xml.getElementsByTagNameNS(W, 'tc')].find(tc => text(tc).startsWith('ЗАКАЗЧИК'));
+    if(sigCell) [...sigCell.getElementsByTagNameNS(W, 't')].forEach(t => { const f = fill.find(([re, v]) => v && re.test(t.textContent)); if(f) t.textContent = f[1]; });
+  }
+  // 4. Стоимость в п. 3.1
   const p31 = paras.find(p => text(p).startsWith('3.1. Общая стоимость'));
   if(p31 && d.total){ const t = p31.getElementsByTagNameNS(W, 't')[0]; t.textContent = t.textContent.replace(/_+ \(валюта: _+\)/, Number(d.total).toLocaleString('ru-RU').replace(/ /g, ' ') + ' ' + d.currency); }
   zip.file('word/document.xml', new XMLSerializer().serializeToString(xml));
   return zip.generateAsync({type:'blob', mimeType:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'});
 }
-$('#pDocx').onclick = async () => {
-  const m = $('#pDocxMsg'), {n, code} = creds(); m.classList.remove('hidden');
+async function wordDownload(m){
+  const {n, code} = creds(); m.classList.remove('hidden');
   if(!n || code.length !== 6){ showNote(m, L('Сначала впишите номер договора и код от менеджера (они вверху блока): тогда договор скачается уже с ними.','Адегенде келишимдин номерин жана менеджерден келген кодду жазыңыз (блоктун жогору жагында): ошондо келишим алар менен жүктөлөт.'), 'err'); (n ? $('#cCode') : $('#cNum')).focus(); return; }
   if(!CFG.appsScriptUrl){ saveBlob(await (await fetch('files/dogovor-onlinetour.docx')).blob(), 'Dogovor_ONLINETOUR.docx'); m.classList.add('hidden'); return; }
   showNote(m, L('Готовим ваш договор…','Келишимиңизди даярдап жатабыз…'), 'info');
   try{
     const d = await fetchStatus();
     if(!d.ok){ showNote(m, statusError(d), 'err'); return; }
-    saveBlob(await personalDocx(d, code), 'Dogovor_' + d.contract + '.docx');
-    showNote(m, L('Готово: договор скачан, номер ' + d.contract + ' и код уже вписаны.','Даяр: келишим жүктөлдү, ' + d.contract + ' номери жана коду жазылды.'), 'ok'); track('docx_personal');
+    saveBlob(await personalDocx(d, code, client()), 'Dogovor_' + d.contract + '.docx');
+    showNote(m, L('Готово: договор скачан, номер ' + d.contract + ', код' + (client().surname ? ' и ваши данные' : '') + ' уже вписаны.','Даяр: келишим жүктөлдү, ' + d.contract + ' номери, коду' + (client().surname ? ' жана сиздин маалыматтар' : '') + ' жазылды.'), 'ok'); track('docx_personal');
   }catch(e){ showNote(m, L('Не получилось подготовить договор. Попробуйте ещё раз или попросите его у менеджера в WhatsApp.','Келишимди даярдай алган жокпуз. Кайра аракет кылыңыз же менеджерден WhatsApp аркылуу сураңыз.'), 'err'); }
-};
+}
+$('#pDocx').onclick = () => wordDownload($('#pDocxMsg'));
+$('#cDocx').onclick = () => wordDownload($('#cDocxMsg'));
 $('#pSend').onclick = async () => {
   const m = $('#pMsg'), {n, code} = creds(); m.classList.remove('hidden');
   if(!n || code.length !== 6){ showNote(m, statusError({error:'need_code'}), 'err'); (n ? $('#cCode') : $('#cNum')).focus(); return; }
+  if(!$('#pName').value.trim()) $('#pName').value = ($('#cSurname').value + ' ' + $('#cName').value).trim();
+  if(!phoneOk($('#pPhone').value) && phoneOk($('#cPhone').value)) $('#pPhone').value = $('#cPhone').value;
   if(!$('#pName').value.trim()){ showNote(m, L('Впишите фамилию и имя.','Фамилияңызды жана атыңызды жазыңыз.'), 'err'); $('#pName').focus(); return; }
   if(!phoneOk($('#pPhone').value)){ showNote(m, L('Проверьте телефон: после +996 должно быть 9 цифр.','Телефонду текшериңиз: +996дан кийин 9 сан болушу керек.'), 'err'); $('#pPhone').focus(); return; }
   if(!pFiles.contract.length){ showNote(m, L('Прикрепите подписанный договор.','Кол коюлган келишимди тиркеңиз.'), 'err'); return; }
-  if(!pFiles.docs.length){ showNote(m, L('Прикрепите паспорт хотя бы одного туриста.','Жок дегенде бир туристтин паспортун тиркеңиз.'), 'err'); return; }
+  if(!pFiles.docs.length && !passportJpegs.length){ showNote(m, L('Прикрепите паспорт хотя бы одного туриста.','Жок дегенде бир туристтин паспортун тиркеңиз.'), 'err'); return; }
   if(!$('#pAgree').checked){ showNote(m, L('Отметьте согласие на обработку персональных данных.','Жеке маалыматтарды иштетүүгө макулдукту белгилеңиз.'), 'err'); return; }
   if(!CFG.appsScriptUrl){ showNote(m, sendError({code:'no_key'}), 'err'); return; }
   const btn = $('#pSend'); btn.disabled = true;
   showNote(m, L('Шифруем и отправляем… Это может занять до минуты.','Шифрлеп, жөнөтүп жатабыз… Бир мүнөткө чейин созулушу мүмкүн.'), 'info');
   try{
-    const items = [[jsonBlob({contract:n, name:$('#pName').value.trim(), phone:$('#pPhone').value.trim(), sentAt:bishkekNow().toLocaleString('ru-RU'), lang:LANG}, 'anketa_' + n + '.json'), 'anketa']];
+    const items = [[jsonBlob({contract:n, name:$('#pName').value.trim(), phone:$('#pPhone').value.trim(), client:client(), group:group(client()), sentAt:bishkekNow().toLocaleString('ru-RU'), lang:LANG}, 'anketa_' + n + '.json'), 'anketa']];
     pFiles.contract.forEach((f, i) => items.push([f, 'contract_' + (i + 1)]));
     pFiles.docs.forEach((f, i) => items.push([f, 'doc_' + (i + 1)]));
+    passportFiles().forEach((f, i) => items.push([f, 'passport_' + (i + 1)]));
     await sendToScript({type:'signed_scan', contract:n, code, consent:true, keyId: await uploadKeyId(), files: await encryptAll(items)});
     pFiles.contract = []; pFiles.docs = []; renderPList('contract'); renderPList('docs'); statusCache = {};
     showNote(m, L('Договор и документы отправлены ✅ Менеджер проверит их и свяжется с вами.','Келишим жана документтер жөнөтүлдү ✅ Менеджер текшерип, сиз менен байланышат.'), 'ok');

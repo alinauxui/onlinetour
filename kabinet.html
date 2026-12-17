@@ -77,17 +77,35 @@
    <input class="hp" id="hpField" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
    <p class="tiny" style="margin:10px 0 0" data-i="ru_note"></p>
    <div id="cTour" aria-live="polite" style="margin-top:14px;overflow-x:auto"></div>
+   <div class="ctitle" data-i="ct1">1. Данные заказчика</div>
+   <div class="note info" data-i="ct_note"><b>Зачем фото паспорта?</b> Только чтобы не переписывать данные вручную. Фото уходит в агентство вместе с договором — туроператору оно нужно для брони. <b>Не хотите загружать?</b> Заполните поля сами, пришлите данные менеджеру в WhatsApp или подпишите договор у нас в офисе.</div>
+   <label class="drop"><i class="ti ti-camera" aria-hidden="true"></i><span data-i="drop_t">Фото паспорта или скриншот из «Түндүк»</span>
+    <small style="font-weight:500;color:var(--mu)" data-i="drop_s">Подойдёт фото разворота загранпаспорта, ID-карты или скриншот документа из приложения «Түндүк». У ID-карты загрузите обе стороны по очереди. Снимайте целиком и без бликов — данные заполнятся сами.</small>
+    <input type="file" id="cFile" accept="image/*"></label>
+   <div class="note hidden" id="cOcr" aria-live="polite"></div>
+   <div class="fields" style="margin-top:16px">
+    <div><label for="cSurname" data-i="f_sur">Фамилия (как в паспорте)</label><input class="inp" id="cSurname" autocomplete="family-name"></div>
+    <div><label for="cName" data-i="f_name">Имя (как в паспорте)</label><input class="inp" id="cName" autocomplete="given-name"></div>
+    <div><label for="cPass" data-i="f_pass">Номер паспорта</label><input class="inp" id="cPass" autocapitalize="characters"></div>
+    <div><label for="cBirth" data-i="f_birth">Дата рождения</label><input class="inp" id="cBirth" placeholder="ДД.ММ.ГГГГ" data-ia="placeholder:dmy" inputmode="numeric"></div>
+    <div><label for="cExp" data-i="f_exp">Паспорт действителен до</label><input class="inp" id="cExp" placeholder="ДД.ММ.ГГГГ" data-ia="placeholder:dmy" inputmode="numeric"></div>
+    <div><label for="cNat" data-i="f_nat">Гражданство</label><input class="inp" id="cNat"></div>
+    <div><label for="cAddr" data-i="f_addr">Адрес проживания</label><input class="inp" id="cAddr" autocomplete="street-address"></div>
+    <div><label for="cPhone">Телефон</label><input class="inp" id="cPhone" type="tel" inputmode="tel" value="+996 " autocomplete="tel"></div>
+    <div><label for="cEmail" data-i="f_email">Электронная почта (необязательно)</label><input class="inp" id="cEmail" type="email" autocomplete="email"></div>
+   </div>
    <div class="seg" role="group" aria-label="Способ оформления">
     <button type="button" class="segb" data-mode="online" aria-pressed="true"><i class="ti ti-device-mobile" aria-hidden="true"></i><span data-i="m_online">Заполнить онлайн</span></button>
     <button type="button" class="segb" data-mode="paper" aria-pressed="false"><i class="ti ti-file-word" aria-hidden="true"></i><span data-i="m_paper">Скачать Word и загрузить скан</span></button>
    </div>
    <div id="paperMode" class="hidden">
-    <div class="ctitle" data-i="pp1">1. Скачайте договор</div>
-    <p class="tiny" style="margin:0 0 10px" data-i="pp_dl_note">В скачанный договор сразу впишутся ваш номер договора, код клиента и условия тура.</p>
-    <button class="btn btn-o" type="button" id="pDocx"><i class="ti ti-download" aria-hidden="true"></i><span data-i="pp_dl">Скачать мой договор (Word)</span></button>
+    <div class="ctitle" data-i="pp1">2. Скачайте договор</div>
+    <p class="tiny" style="margin:0 0 10px" data-i="pp_dl_note">В договор сразу впишутся номер, код клиента, условия тура и ваши данные из пункта 1 — ФИО, паспорт, дата рождения, телефон.</p>
+    <div style="display:flex;gap:12px;flex-wrap:wrap"><button class="btn btn-o" type="button" id="pPreview" style="flex:1 1 220px"><i class="ti ti-file-text" aria-hidden="true"></i><span data-i="c_prev">Посмотреть договор</span></button><button class="btn btn-o" type="button" id="pDocx" style="flex:1 1 220px"><i class="ti ti-download" aria-hidden="true"></i><span data-i="pp_dl">Скачать мой договор (Word)</span></button></div>
     <div class="note hidden" id="pDocxMsg" aria-live="polite"></div>
-    <ol class="steps" style="margin-top:14px"><li data-i="pp_s1">Впишите номер договора, своё ФИО, паспортные данные и телефон (в Word или ручкой на распечатке).</li><li data-i="pp_s2">Проверьте имена туристов: они должны совпадать с загранпаспортами.</li><li data-i="pp_s3">Подпишите и сфотографируйте или отсканируйте все страницы.</li></ol>
-    <div class="ctitle" data-i="pp2">2. Загрузите подписанный договор и документы</div>
+    <div class="doc hidden" id="pDoc" lang="ru"></div>
+    <ol class="steps" style="margin-top:14px"><li data-i="pp_s1">Проверьте свои данные в договоре. Если чего-то не хватает, впишите в Word или ручкой на распечатке.</li><li data-i="pp_s2">Проверьте имена туристов: они должны совпадать с загранпаспортами.</li><li data-i="pp_s3">Подпишите и сфотографируйте или отсканируйте все страницы.</li></ol>
+    <div class="ctitle" data-i="pp2">3. Загрузите подписанный договор и документы</div>
     <div class="fields">
      <div><label for="pName" data-i="pp_name">Фамилия и имя</label><input class="inp" id="pName" autocomplete="name"></div>
      <div><label for="pPhone">Телефон</label><input class="inp" id="pPhone" type="tel" inputmode="tel" value="+996 " autocomplete="tel"></div>
@@ -105,23 +123,6 @@
     <div class="note hidden" id="pMsg" aria-live="polite"></div>
    </div>
    <div id="onlineMode">
-   <div class="ctitle" data-i="ct1">1. Данные заказчика</div>
-   <div class="note info" data-i="ct_note"><b>Зачем фото паспорта?</b> Только чтобы не переписывать данные вручную. Фото уходит в агентство вместе с договором — туроператору оно нужно для брони. <b>Не хотите загружать?</b> Заполните поля сами, пришлите данные менеджеру в WhatsApp или подпишите договор у нас в офисе.</div>
-   <label class="drop"><i class="ti ti-camera" aria-hidden="true"></i><span data-i="drop_t">Фото паспорта или скриншот из «Түндүк»</span>
-    <small style="font-weight:500;color:var(--mu)" data-i="drop_s">Подойдёт фото разворота загранпаспорта, ID-карты или скриншот документа из приложения «Түндүк». Снимайте целиком и без бликов — данные заполнятся сами.</small>
-    <input type="file" id="cFile" accept="image/*"></label>
-   <div class="note hidden" id="cOcr" aria-live="polite"></div>
-   <div class="fields" style="margin-top:16px">
-    <div><label for="cSurname" data-i="f_sur">Фамилия (как в паспорте)</label><input class="inp" id="cSurname" autocomplete="family-name"></div>
-    <div><label for="cName" data-i="f_name">Имя (как в паспорте)</label><input class="inp" id="cName" autocomplete="given-name"></div>
-    <div><label for="cPass" data-i="f_pass">Номер паспорта</label><input class="inp" id="cPass" autocapitalize="characters"></div>
-    <div><label for="cBirth" data-i="f_birth">Дата рождения</label><input class="inp" id="cBirth" placeholder="ДД.ММ.ГГГГ" data-ia="placeholder:dmy" inputmode="numeric"></div>
-    <div><label for="cExp" data-i="f_exp">Паспорт действителен до</label><input class="inp" id="cExp" placeholder="ДД.ММ.ГГГГ" data-ia="placeholder:dmy" inputmode="numeric"></div>
-    <div><label for="cNat" data-i="f_nat">Гражданство</label><input class="inp" id="cNat"></div>
-    <div><label for="cAddr" data-i="f_addr">Адрес проживания</label><input class="inp" id="cAddr" autocomplete="street-address"></div>
-    <div><label for="cPhone">Телефон</label><input class="inp" id="cPhone" type="tel" inputmode="tel" value="+996 " autocomplete="tel"></div>
-    <div><label for="cEmail" data-i="f_email">Электронная почта (необязательно)</label><input class="inp" id="cEmail" type="email" autocomplete="email"></div>
-   </div>
    <div class="ctitle" data-i="ct2">2. Кто едет</div>
    <label class="check"><input type="checkbox" id="cSelf" checked=""><span data-i="c_self">Я тоже еду (турист №1 — данные из паспорта выше)</span></label>
    <div id="cGroup"></div>
@@ -133,9 +134,11 @@
    <label class="check"><input type="checkbox" id="cAgree2"><span data-i="agree2">Я согласен(на) на обработку персональных данных по <a href="privacy.html">политике конфиденциальности</a></span></label>
    <div style="display:flex;gap:12px;flex-wrap:wrap">
     <button class="btn btn-o" id="cPreview" type="button" style="flex:1 1 220px"><i class="ti ti-file-text" aria-hidden="true"></i><span data-i="c_prev">Посмотреть договор</span></button>
+    <button class="btn btn-o" id="cDocx" type="button" style="flex:1 1 220px"><i class="ti ti-file-word" aria-hidden="true"></i><span data-i="c_docx">Скачать в Word</span></button>
     <button class="btn btn-y" id="cSend" type="button" style="flex:1 1 220px"><i class="ti ti-signature" aria-hidden="true"></i><span data-i="c_send">Подписать и отправить</span></button>
    </div>
    <div class="note hidden" id="cMsg" aria-live="polite"></div>
+   <div class="note hidden" id="cDocxMsg" aria-live="polite"></div>
    <div id="cFallback" class="hidden" style="display:flex;gap:12px;flex-wrap:wrap;margin-top:12px">
     <button class="btn btn-o" id="cDownload" type="button" style="flex:1 1 200px"><i class="ti ti-download" aria-hidden="true"></i><span data-i="c_dl">Скачать PDF</span></button>
     <button class="btn btn-wa" id="cShare" type="button" style="flex:1 1 200px"><i class="ti ti-brand-whatsapp" aria-hidden="true"></i><span data-i="c_share">Отправить в WhatsApp</span></button>
