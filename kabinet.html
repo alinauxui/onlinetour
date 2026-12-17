@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Мой договор — ONLINETOUR.KG</title>
+<meta name="description" id="metaDesc" content="Личный кабинет клиента ONLINETOUR.KG: договор, квитанции и статус тура по номеру договора и коду.">
+<meta name="theme-color" content="#FFD500">
+<!-- БЕЗОПАСНОСТЬ: страница может загружать скрипты только с этого сайта (библиотеки лежат в vendor/),
+     а отправлять данные только в Google Apps Script. Если добавляете новый внешний сервис, впишите его сюда. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net; font-src 'self' data: https://fonts.gstatic.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https:; media-src 'self' https:; connect-src 'self' https://script.google.com https://script.googleusercontent.com; frame-src https://maps.google.com https://www.google.com https://www.youtube.com https://www.youtube-nocookie.com https://player.vimeo.com https://drive.google.com; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<!-- АДРЕС САЙТА: после переезда на домен замените https://alinauxui.github.io/onlinetour/ на https://onlinetour.kg/ в 4 строках ниже -->
+<link rel="canonical" href="https://alinauxui.github.io/onlinetour/kabinet.html">
+<meta property="og:url" content="https://alinauxui.github.io/onlinetour/kabinet.html">
+<meta property="og:image" content="https://alinauxui.github.io/onlinetour/img/og.jpg">
+<meta name="twitter:image" content="https://alinauxui.github.io/onlinetour/img/og.jpg">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="ONLINETOUR.KG">
+<meta property="og:locale" content="ru_RU">
+<meta property="og:locale:alternate" content="ky_KG">
+<meta property="og:title" content="ONLINETOUR.KG — туры из Бишкека, Алматы и Ташкента">
+<meta property="og:description" content="Горящие туры, рассрочка до 24 месяцев, помощь с визами и официальный договор. Бишкек, ул. Исы Ахунбаева, 109.">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="img/favicon.png">
+<link rel="apple-touch-icon" href="img/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<!-- АНАЛИТИКА (Шаг 7): вставьте сюда код Google Analytics 4 -->
+<style>html,body{margin:0;padding:0;background:#fff}</style>
+<link rel="stylesheet" href="css/site.css">
+</head>
+<body data-page="cabinet">
+<div id="ot">
+<div class="top-hours" id="hoursBar" role="status"><span id="hoursText"></span> <a href="index.html#ask" style="color:#FFD500;font-weight:700" data-i="hb_l">Оставить заявку</a><button aria-label="Закрыть" data-ia="aria-label:close" id="hoursClose">×</button></div>
+<header>
+ <div class="wrap hd">
+  <a class="logo" href="index.html" aria-label="ONLINETOUR.KG — на главную" data-ia="aria-label:logo_al"><img src="img/logo-mark.png" alt="" onerror="this.nextElementSibling.firstElementChild.style.display='grid';this.remove()"><span class="lt"><i class="ti ti-plane-departure" aria-hidden="true" style="display:none"></i><b>ONLINETOUR<span>.KG</span></b></span></a>
+  <nav class="menu" id="menu" aria-label="Основное меню" data-ia="aria-label:menu_al"><a href="tury.html" data-i="n1">Туры</a><a href="rassrochka.html" data-i="n2">Рассрочка</a><a href="o-kompanii.html" data-i="n3">О компании</a><a href="voprosy.html" data-i="n4">Вопросы</a><a href="#contacts" data-i="n5">Контакты</a><a class="nav-cab" href="kabinet.html" data-i="my_c" aria-current="page"><i class="ti ti-file-text" aria-hidden="true"></i> Мой договор</a></nav>
+  <a class="hd-phone" href="tel:+996559494962" aria-label="+996 559 494 962"><i class="ti ti-phone" aria-hidden="true"></i><span>+996 559 494 962</span></a>
+  <a class="btn btn-y" href="#" data-wa="Здравствуйте! Хочу подобрать тур." data-wk="wa_pick" data-track="header"><i class="ti ti-brand-whatsapp" aria-hidden="true"></i><span data-i="pick">Подобрать тур</span></a>
+  <div class="lang" role="group" aria-label="Язык / Тил"><button type="button" data-lang="ru" aria-pressed="true" lang="ru">РУ</button><button type="button" data-lang="ky" aria-pressed="false" lang="ky">КЫР</button></div>
+  <button class="burger" id="burger" aria-label="Открыть меню" aria-expanded="false"><i class="ti ti-menu-2" aria-hidden="true"></i></button>
+ </div>
+</header>
+<main id="main">
+<nav class="cabtabs" aria-label="Разделы кабинета" data-ia="aria-label:cab_al"><div class="wrap"><a href="#contract"><i class="ti ti-signature" aria-hidden="true"></i><span data-i="my_c">Мой договор</span></a><a href="#payPanel"><i class="ti ti-receipt" aria-hidden="true"></i><span data-i="rp_h">Оплата и квитанции</span></a><a href="#trip"><i class="ti ti-plane-departure" aria-hidden="true"></i><span data-i="my_t">Моя поездка</span></a></div></nav>
+<div id="clientZone">
+<section id="contract" class="grey">
+ <div class="wrap">
+  <div class="eyebrow" data-i="ct_e">5 минут онлайн</div>
+  <h2 class="h2" data-i="my_c">Мой договор</h2>
+  <p class="lead" style="margin-bottom:24px" data-i="ct_l">Введите номер договора, который прислал менеджер, — мы покажем условия вашего тура и поможем заполнить договор.</p>
+  <div class="panel">
+   <div class="fields"><div><label for="cNum" data-i="c_num">Номер договора</label><input class="inp" id="cNum" data-num placeholder="OT-XXXXXX" autocomplete="off" autocapitalize="characters"></div><div><label for="cCode" data-i="c_code">Код клиента</label><input class="inp" id="cCode" data-code placeholder="6 цифр" inputmode="numeric" maxlength="6" autocomplete="off"></div></div>
+   <p class="tiny" style="margin:10px 0 0" data-i="code_note">Номер и код присылает менеджер. Код нужен, чтобы ваш договор не увидел никто другой.</p>
+   <div class="note info hidden" id="encBadge" data-i="enc_badge">🔒 Документы и данные шифруются прямо на вашем телефоне до отправки. Открыть их может только агентство.</div>
+   <input class="hp" id="hpField" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+   <p class="tiny" style="margin:10px 0 0" data-i="ru_note"></p>
+   <div id="cTour" aria-live="polite" style="margin-top:14px;overflow-x:auto"></div>
+   <div class="seg" role="group" aria-label="Способ оформления">
+    <button type="button" class="segb" data-mode="online" aria-pressed="true"><i class="ti ti-device-mobile" aria-hidden="true"></i><span data-i="m_online">Заполнить онлайн</span></button>
+    <button type="button" class="segb" data-mode="paper" aria-pressed="false"><i class="ti ti-file-word" aria-hidden="true"></i><span data-i="m_paper">Скачать Word и загрузить скан</span></button>
+   </div>
+   <div id="paperMode" class="hidden">
+    <div class="ctitle" data-i="pp1">1. Скачайте договор</div>
+    <p class="tiny" style="margin:0 0 10px" data-i="pp_dl_note">В скачанный договор сразу впишутся ваш номер договора, код клиента и условия тура.</p>
+    <button class="btn btn-o" type="button" id="pDocx"><i class="ti ti-download" aria-hidden="true"></i><span data-i="pp_dl">Скачать мой договор (Word)</span></button>
+    <div class="note hidden" id="pDocxMsg" aria-live="polite"></div>
+    <ol class="steps" style="margin-top:14px"><li data-i="pp_s1">Впишите номер договора, своё ФИО, паспортные данные и телефон (в Word или ручкой на распечатке).</li><li data-i="pp_s2">Проверьте имена туристов: они должны совпадать с загранпаспортами.</li><li data-i="pp_s3">Подпишите и сфотографируйте или отсканируйте все страницы.</li></ol>
+    <div class="ctitle" data-i="pp2">2. Загрузите подписанный договор и документы</div>
+    <div class="fields">
+     <div><label for="pName" data-i="pp_name">Фамилия и имя</label><input class="inp" id="pName" autocomplete="name"></div>
+     <div><label for="pPhone">Телефон</label><input class="inp" id="pPhone" type="tel" inputmode="tel" value="+996 " autocomplete="tel"></div>
+    </div>
+    <label class="drop" style="margin-top:16px"><i class="ti ti-file-check" aria-hidden="true"></i><span data-i="pp_ct">Подписанный договор</span>
+     <small style="font-weight:500;color:var(--mu)" data-i="pp_cts">PDF или фото всех страниц. Можно выбрать несколько файлов.</small>
+     <input type="file" id="pContract" accept="image/*,application/pdf" multiple></label>
+    <ul class="files" id="pContractList"></ul>
+    <label class="drop" style="margin-top:14px"><i class="ti ti-id" aria-hidden="true"></i><span data-i="pp_docs">Паспорта туристов и другие документы</span>
+     <small style="font-weight:500;color:var(--mu)" data-i="pp_docss">Фото разворота загранпаспорта каждого туриста, при необходимости — свидетельство о рождении.</small>
+     <input type="file" id="pDocs" accept="image/*,application/pdf" multiple></label>
+    <ul class="files" id="pDocsList"></ul>
+    <label class="check"><input type="checkbox" id="pAgree"><span data-i="agree2">Я согласен(на) на обработку персональных данных по <a href="privacy.html">политике конфиденциальности</a></span></label>
+    <button class="btn btn-y" id="pSend" type="button" style="width:100%"><i class="ti ti-lock" aria-hidden="true"></i><span data-i="pp_send">Зашифровать и отправить</span></button>
+    <div class="note hidden" id="pMsg" aria-live="polite"></div>
+   </div>
+   <div id="onlineMode">
+   <div class="ctitle" data-i="ct1">1. Данные заказчика</div>
+   <div class="note info" data-i="ct_note"><b>Зачем фото паспорта?</b> Только чтобы не переписывать данные вручную. Фото уходит в агентство вместе с договором — туроператору оно нужно для брони. <b>Не хотите загружать?</b> Заполните поля сами, пришлите данные менеджеру в WhatsApp или подпишите договор у нас в офисе.</div>
+   <label class="drop"><i class="ti ti-camera" aria-hidden="true"></i><span data-i="drop_t">Сфотографировать или загрузить паспорт</span>
+    <small style="font-weight:500;color:var(--mu)" data-i="drop_s">Снимите разворот целиком и без бликов: две нижние строки с символами «&lt;&lt;&lt;» должны быть видны.</small>
+    <input type="file" id="cFile" accept="image/*"></label>
+   <div class="note hidden" id="cOcr" aria-live="polite"></div>
+   <div class="fields" style="margin-top:16px">
+    <div><label for="cSurname" data-i="f_sur">Фамилия (как в паспорте)</label><input class="inp" id="cSurname" autocomplete="family-name"></div>
+    <div><label for="cName" data-i="f_name">Имя (как в паспорте)</label><input class="inp" id="cName" autocomplete="given-name"></div>
+    <div><label for="cPass" data-i="f_pass">Номер паспорта</label><input class="inp" id="cPass" autocapitalize="characters"></div>
+    <div><label for="cBirth" data-i="f_birth">Дата рождения</label><input class="inp" id="cBirth" placeholder="ДД.ММ.ГГГГ" data-ia="placeholder:dmy" inputmode="numeric"></div>
+    <div><label for="cExp" data-i="f_exp">Паспорт действителен до</label><input class="inp" id="cExp" placeholder="ДД.ММ.ГГГГ" data-ia="placeholder:dmy" inputmode="numeric"></div>
+    <div><label for="cNat" data-i="f_nat">Гражданство</label><input class="inp" id="cNat"></div>
+    <div><label for="cAddr" data-i="f_addr">Адрес проживания</label><input class="inp" id="cAddr" autocomplete="street-address"></div>
+    <div><label for="cPhone">Телефон</label><input class="inp" id="cPhone" type="tel" inputmode="tel" value="+996 " autocomplete="tel"></div>
+    <div><label for="cEmail" data-i="f_email">Электронная почта (необязательно)</label><input class="inp" id="cEmail" type="email" autocomplete="email"></div>
+   </div>
+   <div class="ctitle" data-i="ct2">2. Кто едет</div>
+   <label class="check"><input type="checkbox" id="cSelf" checked=""><span data-i="c_self">Я тоже еду (турист №1 — данные из паспорта выше)</span></label>
+   <div id="cGroup"></div>
+   <button class="btn btn-o" id="cAdd" type="button" style="min-height:46px;margin-top:14px"><i class="ti ti-user-plus" aria-hidden="true"></i><span data-i="c_add">Добавить туриста</span></button>
+   <div class="ctitle" data-i="ct3">3. Подпись</div>
+   <canvas class="sigbox" id="sig" aria-label="Поле для подписи" data-ia="aria-label:sig_al"></canvas>
+   <button class="btn btn-o" style="margin-top:10px;min-height:46px" id="sigClear" type="button"><i class="ti ti-eraser" aria-hidden="true"></i><span data-i="erase">Стереть</span></button>
+   <label class="check"><input type="checkbox" id="cAgree1"><span data-i="agree1">Я прочитал(а) условия тура, оплаты и отмены и согласен(на) с договором</span></label>
+   <label class="check"><input type="checkbox" id="cAgree2"><span data-i="agree2">Я согласен(на) на обработку персональных данных по <a href="privacy.html">политике конфиденциальности</a></span></label>
+   <div style="display:flex;gap:12px;flex-wrap:wrap">
+    <button class="btn btn-o" id="cPreview" type="button" style="flex:1 1 220px"><i class="ti ti-file-text" aria-hidden="true"></i><span data-i="c_prev">Посмотреть договор</span></button>
+    <button class="btn btn-y" id="cSend" type="button" style="flex:1 1 220px"><i class="ti ti-signature" aria-hidden="true"></i><span data-i="c_send">Подписать и отправить</span></button>
+   </div>
+   <div class="note hidden" id="cMsg" aria-live="polite"></div>
+   <div id="cFallback" class="hidden" style="display:flex;gap:12px;flex-wrap:wrap;margin-top:12px">
+    <button class="btn btn-o" id="cDownload" type="button" style="flex:1 1 200px"><i class="ti ti-download" aria-hidden="true"></i><span data-i="c_dl">Скачать PDF</span></button>
+    <button class="btn btn-wa" id="cShare" type="button" style="flex:1 1 200px"><i class="ti ti-brand-whatsapp" aria-hidden="true"></i><span data-i="c_share">Отправить в WhatsApp</span></button>
+   </div>
+   <div class="doc hidden" id="cDoc" lang="ru"></div>
+   </div>
+  </div>
+  <div class="panel" style="margin-top:22px" id="payPanel">
+   <h3 class="ctitle" style="margin-top:0" data-i="rp_h">Оплата и квитанции</h3>
+   <p class="tiny" style="margin:0 0 16px" data-i="rp_l">Прикрепляйте квитанцию после каждой оплаты — так менеджер быстрее её подтвердит. Ниже видно, какие оплаты уже получены и какие квитанции вы отправили.</p>
+   <div class="fields"><div><label for="rNum" data-i="c_num">Номер договора</label><input class="inp" id="rNum" data-num placeholder="OT-XXXXXX" autocomplete="off" autocapitalize="characters"></div><div><label for="rCode" data-i="c_code">Код клиента</label><input class="inp" id="rCode" data-code placeholder="6 цифр" inputmode="numeric" maxlength="6" autocomplete="off"></div></div>
+   <div id="rPays" aria-live="polite" style="margin-top:14px;overflow-x:auto"></div>
+   <label class="drop" style="margin-top:18px"><i class="ti ti-receipt" aria-hidden="true"></i><span data-i="rc_t">Прикрепить квитанции об оплате</span>
+    <small style="font-weight:500;color:var(--mu)" data-i="rc_s">Фото или PDF, до 10 МБ каждый. Можно выбрать несколько файлов сразу.</small>
+    <input type="file" id="rFile" accept="image/*,application/pdf" multiple=""></label>
+   <ul class="files" id="rList"></ul>
+   <div class="fields" style="margin-top:14px">
+    <div><label for="rAmount" data-i="r_amount">Сумма оплаты</label><input class="inp" id="rAmount" type="number" inputmode="decimal" min="0" step="any"></div>
+    <div><label for="rCur" data-i="r_cur">Валюта</label><select class="inp" id="rCur"><option value="USD">USD</option><option value="EUR">EUR</option><option value="KGS">сом</option></select></div>
+    <div><label for="rDate" data-i="r_date">Дата оплаты</label><input class="inp" id="rDate" type="date"></div>
+   </div>
+   <label class="check"><input type="checkbox" id="rAgree"><span data-i="agree2">Я согласен(на) на обработку персональных данных по <a href="privacy.html">политике конфиденциальности</a></span></label>
+   <button class="btn btn-y" id="rSend" type="button" style="margin-top:14px;width:100%"><i class="ti ti-send" aria-hidden="true"></i><span data-i="rc_btn">Отправить квитанции</span></button>
+   <div class="note hidden" id="rMsg" aria-live="polite"></div>
+   <details class="acc" style="border:1px solid var(--line);box-shadow:none">
+    <summary><i class="ti ti-building-bank lead-i" aria-hidden="true"></i><span data-i="bt_h">Как оплатить на расчётный счёт компании</span></summary>
+    <div class="accb grid" style="grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));gap:22px;align-items:start">
+     <div class="vvideo" id="bankVideo"><div><div class="play"><i class="ti ti-player-play" aria-hidden="true"></i></div><b data-i="vid">Видеоинструкция</b></div></div>
+     <div>
+      <ol class="steps"><li data-i="bt1">Откройте приложение своего банка и выберите «Платёж по реквизитам».</li><li data-i="bt2">Укажите получателя — ОсОО «АйСултан» — и реквизиты из таблицы ниже.</li><li data-i="bt3">В назначении платежа напишите: «Оплата по договору № …» с вашим номером договора.</li><li data-i="bt4">Сохраните квитанцию и прикрепите её в форме выше.</li></ol>
+      <table class="rates wrap-v">
+       <tbody><tr><td data-i="bq_rec">Получатель</td><td data-i="bq_recv">ОсОО «АйСултан»</td></tr>
+       <tr><td>ИНН</td><td>02901202410102</td></tr>
+       <tr><td data-i="bq_bank">Банк</td><td data-i="bq_bankv">ОАО «Демир Кыргыз Интернэшнл Банк»</td></tr>
+       <tr><td>БИК</td><td>118006</td></tr>
+       <tr><td data-i="bq_acc">Расчётный счёт</td><td>1180000310810337</td></tr>
+      </tbody></table>
+     </div>
+    </div>
+   </details>
+  </div>
+ </div>
+</section>
+<section id="trip">
+ <div class="wrap">
+  <div class="eyebrow" data-i="tp_e">Статус тура</div>
+  <h2 class="h2" data-i="my_t">Моя поездка</h2>
+  <div class="panel" style="max-width:900px;margin-top:20px">
+   <label class="fl" for="tNum" data-i="c_num">Номер договора</label>
+   <div style="display:flex;gap:12px;flex-wrap:wrap">
+    <input class="inp" id="tNum" data-num placeholder="OT-XXXXXX" style="flex:1 1 200px;width:auto" autocapitalize="characters" aria-label="Номер договора">
+    <input class="inp" id="tCode" data-code placeholder="Код, 6 цифр" data-ia="placeholder:code_ph" inputmode="numeric" maxlength="6" style="flex:1 1 140px;width:auto" aria-label="Код клиента" autocomplete="off">
+    <button class="btn btn-d" id="tFind" style="flex:0 1 auto"><span data-i="find">Найти</span> <i class="ti ti-arrow-right" aria-hidden="true"></i></button>
+   </div>
+   <p style="color:var(--mu);font-size:15px;margin:10px 0 0" data-i="trip_p">Не находится договор? Напишите в WhatsApp: <a href="#" data-wa="Здравствуйте! Не могу найти свой договор на сайте.">+996 559 494 962</a>.</p>
+   <div id="tRes" aria-live="polite"></div>
+  </div>
+ </div>
+</section>
+</div>
+<section style="padding:56px 0">
+ <div class="wrap">
+  <div class="final">
+   <div class="swoosh" aria-hidden="true"></div>
+   <div class="in">
+    <h2 data-i="fin_h">Готовы к новым впечатлениям?</h2>
+    <p data-i="fin_p">Напишите, куда хотите, — пришлём варианты под ваш бюджет.</p>
+    <div style="display:flex;gap:12px;flex-wrap:wrap"><a class="btn btn-y" href="#" data-wa="Здравствуйте! Хочу спланировать путешествие." data-wk="wa_plan" data-track="final"><i class="ti ti-brand-whatsapp" aria-hidden="true"></i><span data-i="wa_write">Написать в WhatsApp</span></a><a class="btn btn-gl" href="tel:+996559494962"><i class="ti ti-phone" aria-hidden="true"></i>+996 559 494 962</a></div>
+   </div>
+   <div class="qr"><div id="qrFinal"></div><small data-i="qr_s">Наведите камеру телефона — откроется чат в WhatsApp</small></div>
+  </div>
+ </div>
+</section>
+</main>
+<footer id="contacts">
+ <div class="wrap">
+  <div class="fcols">
+   <div>
+    <a class="logo" href="index.html"><span class="lt"><i class="ti ti-plane-departure" aria-hidden="true"></i><b style="color:#fff">ONLINETOUR<span style="color:#FFD500">.KG</span></b></span></a>
+    <p style="margin:14px 0 0;font-size:15px" data-i="foot_p">Подбираем отдых, после которого хочется вернуться.</p>
+    <ul style="margin-top:14px"><li><a href="tel:+996559494962">+996 559 494 962</a></li><li><a href="#" data-wa="Здравствуйте!" data-wk="wa_hi">WhatsApp</a></li><li><a href="https://www.instagram.com/onlinetour.kg/" target="_blank" rel="noopener">@onlinetour.kg</a></li></ul>
+   </div>
+   <div><h4 data-i="f_t">Туристам</h4><ul><li><a href="index.html#hot" data-i="ft1">Горящие туры</a></li><li><a href="tury.html#dest" data-i="ft2">Направления</a></li><li><a href="rassrochka.html#credit" data-i="n2">Рассрочка</a></li><li><a href="tury.html#docs" data-i="ft4">Визы и документы</a></li></ul></div>
+   <div><h4 data-i="f_c">Клиентам</h4><ul><li><a href="o-kompanii.html#trust" data-i="fc1">Проверить компанию</a></li><li><a href="#contract" data-i="my_c">Мой договор</a></li><li><a href="#trip" data-i="my_t">Моя поездка</a></li><li><a href="privacy.html" data-i="fc4">Политика конфиденциальности</a></li></ul></div>
+   <div><h4 data-i="f_o">Офис</h4><p style="font-size:15px;margin:0" data-i="f_addr">г. Бишкек, ул. Исы Ахунбаева, 109, 3 этаж<br>Пн–Пт 10:00–18:00<br>Сб–Вс 11:00–16:00</p>
+    <a class="btn btn-o" style="margin-top:14px;min-height:46px" href="https://2gis.kg/bishkek/firm/70000001084684620" target="_blank" rel="noopener"><i class="ti ti-route" aria-hidden="true"></i><span data-i="f_route">Построить маршрут</span></a></div>
+  </div>
+  <div class="req"><span data-i="req">ОсОО «АйСултан» · ИНН 02901202410102 · ОКПО 32539580 · Рег. № 226632-3301-ООО от 29.01.2024 · Юр. адрес: г. Бишкек, Октябрьский район, ул. Юнусалиева, 52/2 · Директор: Акжолова Элзара Акжоловна · <a href="https://www.osoo.kg/inn/02901202410102/" target="_blank" rel="noopener">Выписка на osoo.kg</a></span><br>© <span id="year"></span> ONLINETOUR.KG</div>
+ </div>
+</footer>
+<div class="mbar" id="mbar">
+ <a class="btn btn-o" href="tel:+996559494962"><i class="ti ti-phone" aria-hidden="true"></i><span data-i="call">Позвонить</span></a>
+ <a class="btn btn-wa" href="#" data-wa="Здравствуйте! Хочу подобрать тур." data-wk="wa_pick" data-track="mbar"><i class="ti ti-brand-whatsapp" aria-hidden="true"></i>WhatsApp</a>
+</div>
+<div class="fab">
+ <div class="fab-menu">
+  <a class="btn btn-wa" href="#" data-wa="Здравствуйте! Хочу подобрать тур." data-wk="wa_pick" data-track="fab"><i class="ti ti-brand-whatsapp" aria-hidden="true"></i><span data-i="wa_write">Написать в WhatsApp</span></a>
+  <a class="btn btn-o" href="tel:+996559494962"><i class="ti ti-phone" aria-hidden="true"></i>+996 559 494 962</a>
+ </div>
+ <button class="fab-main" aria-label="Связаться с нами" data-ia="aria-label:fab_al" data-wa="Здравствуйте! Хочу подобрать тур." data-wk="wa_pick" data-track="fab_main"><i class="ti ti-brand-whatsapp" aria-hidden="true"></i></button>
+</div>
+<div id="memo-print"></div>
+</div>
+<script src="js/secure-upload.js"></script>
+<script src="js/site.js"></script>
+</body>
+</html>

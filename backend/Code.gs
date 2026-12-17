@@ -42,7 +42,7 @@ var I_HEAD = ['Время', 'Тип', 'Номер договора', 'Файлы
 var L_HEAD = ['Время', 'Телефон', 'Когда звонить', 'Сообщение', 'Язык', 'Страница'];
 var G_HEAD = ['Время', 'Событие', 'Номер договора'];
 
-// Те же шаги, что на сайте (const STEPS в index.html)
+// Те же шаги, что на сайте (const STEPS в js/site.js)
 var STEPS = ['Заявка принята', 'Договор подписан', 'Предоплата получена', 'Тур подтверждён', 'Полная оплата', 'Документы готовы'];
 var PAY_STATUSES = ['На проверке', 'Подтверждено', 'Отклонено'];
 var CURRENCIES = ['USD', 'EUR', 'KGS'];
@@ -120,7 +120,7 @@ function menuClientLink() {
 }
 
 function clientLink_(number, code) {
-  var site = PropertiesService.getScriptProperties().getProperty('SITE_URL') || 'https://alinauxui.github.io/onlinetour/';
+  var site = PropertiesService.getScriptProperties().getProperty('SITE_URL') || 'https://alinauxui.github.io/onlinetour/kabinet.html';
   return site + '?contract=' + encodeURIComponent(number) + '&code=' + encodeURIComponent(code) + '#contract';
 }
 

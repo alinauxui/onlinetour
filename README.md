@@ -15,7 +15,11 @@
 
 | Файл | Что это |
 |---|---|
-| `index.html` | Весь сайт: разметка, стили, скрипт и настройки (блок `const CFG = {…}`) |
+| `index.html` | Главная страница |
+| `tury.html`, `rassrochka.html`, `o-kompanii.html`, `voprosy.html` | Страницы «Туры», «Рассрочка», «О компании», «Вопросы» |
+| `kabinet.html` | Кабинет клиента «Мой договор»: договор, квитанции, статус тура (закрыт от поисковиков) |
+| `js/site.js` | Скрипт сайта и **все настройки** (блок `const CFG = {…}`): туры, отзывы, ссылки, ключ, адрес Таблицы |
+| `css/site.css` | Стили всех страниц |
 | `privacy.html` | Политика конфиденциальности (RU и KY) |
 | `404.html` | Страница «Страница не найдена» |
 | `robots.txt`, `sitemap.xml` | Для поисковиков |
@@ -49,7 +53,7 @@
 
 ## Как обновить горящие туры
 
-1. Откройте `index.html` → карандаш (Edit).
+1. Откройте `js/site.js` → карандаш (Edit).
 2. Нажмите `Ctrl+F` (на Mac `Cmd+F`) и найдите `tours: [`.
 3. Каждая строка `{…},` — одна карточка тура. Скопируйте похожую строку и поменяйте значения.
 
@@ -108,6 +112,6 @@
 ## Переезд на onlinetour.kg — что поменять
 
 Найдите и замените `https://alinauxui.github.io/onlinetour/` на `https://onlinetour.kg/` в файлах:
-- `index.html` (в `<head>`: canonical, og:url, og:image, twitter:image и блок schema.org);
+- все страницы `*.html` (в `<head>`: canonical, og:url, og:image, twitter:image; на `index.html` ещё блок schema.org);
 - `sitemap.xml` (все адреса);
 - `robots.txt` (строка Sitemap).

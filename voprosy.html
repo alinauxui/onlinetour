@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Частые вопросы о турах и оплате — ONLINETOUR.KG</title>
+<meta name="description" id="metaDesc" content="Ответы на частые вопросы о турах, оплате, рассрочке и документах. Не нашли ответ — оставьте заявку, мы перезвоним.">
+<meta name="theme-color" content="#FFD500">
+<!-- БЕЗОПАСНОСТЬ: страница может загружать скрипты только с этого сайта (библиотеки лежат в vendor/),
+     а отправлять данные только в Google Apps Script. Если добавляете новый внешний сервис, впишите его сюда. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net; font-src 'self' data: https://fonts.gstatic.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https:; media-src 'self' https:; connect-src 'self' https://script.google.com https://script.googleusercontent.com; frame-src https://maps.google.com https://www.google.com https://www.youtube.com https://www.youtube-nocookie.com https://player.vimeo.com https://drive.google.com; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<!-- АДРЕС САЙТА: после переезда на домен замените https://alinauxui.github.io/onlinetour/ на https://onlinetour.kg/ в 4 строках ниже -->
+<link rel="canonical" href="https://alinauxui.github.io/onlinetour/voprosy.html">
+<meta property="og:url" content="https://alinauxui.github.io/onlinetour/voprosy.html">
+<meta property="og:image" content="https://alinauxui.github.io/onlinetour/img/og.jpg">
+<meta name="twitter:image" content="https://alinauxui.github.io/onlinetour/img/og.jpg">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="ONLINETOUR.KG">
+<meta property="og:locale" content="ru_RU">
+<meta property="og:locale:alternate" content="ky_KG">
+<meta property="og:title" content="ONLINETOUR.KG — туры из Бишкека, Алматы и Ташкента">
+<meta property="og:description" content="Горящие туры, рассрочка до 24 месяцев, помощь с визами и официальный договор. Бишкек, ул. Исы Ахунбаева, 109.">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="img/favicon.png">
+<link rel="apple-touch-icon" href="img/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<!-- АНАЛИТИКА (Шаг 7): вставьте сюда код Google Analytics 4 -->
+<style>html,body{margin:0;padding:0;background:#fff}</style>
+<link rel="stylesheet" href="css/site.css">
+</head>
+<body data-page="faq">
+<div id="ot">
+<div class="top-hours" id="hoursBar" role="status"><span id="hoursText"></span> <a href="#ask" style="color:#FFD500;font-weight:700" data-i="hb_l">Оставить заявку</a><button aria-label="Закрыть" data-ia="aria-label:close" id="hoursClose">×</button></div>
+<header>
+ <div class="wrap hd">
+  <a class="logo" href="index.html" aria-label="ONLINETOUR.KG — на главную" data-ia="aria-label:logo_al"><img src="img/logo-mark.png" alt="" onerror="this.nextElementSibling.firstElementChild.style.display='grid';this.remove()"><span class="lt"><i class="ti ti-plane-departure" aria-hidden="true" style="display:none"></i><b>ONLINETOUR<span>.KG</span></b></span></a>
+  <nav class="menu" id="menu" aria-label="Основное меню" data-ia="aria-label:menu_al"><a href="tury.html" data-i="n1">Туры</a><a href="rassrochka.html" data-i="n2">Рассрочка</a><a href="o-kompanii.html" data-i="n3">О компании</a><a href="voprosy.html" data-i="n4" aria-current="page">Вопросы</a><a href="#contacts" data-i="n5">Контакты</a><a class="nav-cab" href="kabinet.html" data-i="my_c"><i class="ti ti-file-text" aria-hidden="true"></i> Мой договор</a></nav>
+  <a class="hd-phone" href="tel:+996559494962" aria-label="+996 559 494 962"><i class="ti ti-phone" aria-hidden="true"></i><span>+996 559 494 962</span></a>
+  <a class="btn btn-y" href="#" data-wa="Здравствуйте! Хочу подобрать тур." data-wk="wa_pick" data-track="header"><i class="ti ti-brand-whatsapp" aria-hidden="true"></i><span data-i="pick">Подобрать тур</span></a>
+  <div class="lang" role="group" aria-label="Язык / Тил"><button type="button" data-lang="ru" aria-pressed="true" lang="ru">РУ</button><button type="button" data-lang="ky" aria-pressed="false" lang="ky">КЫР</button></div>
+  <button class="burger" id="burger" aria-label="Открыть меню" aria-expanded="false"><i class="ti ti-menu-2" aria-hidden="true"></i></button>
+ </div>
+</header>
+<main id="main">
+<section id="faq">
+ <div class="wrap grid g2" style="gap:40px;align-items:start">
+  <div><div class="eyebrow" data-i="faq_e">Отвечаем честно</div><h2 class="h2" data-i="faq_h">Частые вопросы</h2><p class="lead" style="margin-bottom:22px" data-i="faq_l">Не нашли ответ? Напишите нам. В рабочее время ответим сразу, а если пишете ночью — перезвоним утром.</p><a class="btn btn-o" href="#" data-wa="Здравствуйте! У меня вопрос." data-wk="wa_q"><i class="ti ti-brand-whatsapp" aria-hidden="true"></i><span data-i="ask_q">Задать вопрос</span></a></div>
+  <div id="faqList" style="border-top:1px solid var(--line)"></div>
+ </div>
+</section>
+<section id="ask" class="grey">
+ <div class="wrap grid g2" style="gap:40px;align-items:center">
+  <div>
+   <div class="eyebrow" data-i="ask_e">Нет WhatsApp или неудобно писать?</div>
+   <h2 class="h2" data-i="ask_h">Перезвоним, когда вам удобно</h2>
+   <p class="lead" data-i="ask_l">Оставьте номер, даже если сейчас ночь или выходной.</p>
+  </div>
+  <form class="panel" id="askForm" novalidate="">
+   <label class="fl" for="aPhone">Телефон</label>
+   <input class="inp" id="aPhone" type="tel" inputmode="tel" value="+996 " autocomplete="tel" placeholder="+996 (___) ___-___">
+   <label class="fl" for="aTime" style="margin-top:14px" data-i="ask_time">Когда удобно поговорить</label>
+   <select class="inp" id="aTime"><option data-i="o1">Как можно скорее</option><option data-i="o2">Утром (10:00–12:00)</option><option data-i="o3">Днём (12:00–15:00)</option><option data-i="o4">Вечером (15:00–18:00)</option><option data-i="o5">Лучше написать в WhatsApp</option></select>
+   <label class="fl" for="aMsg" style="margin-top:14px" data-i="ask_msg">Ваш вопрос (если хотите)</label>
+   <textarea class="inp" id="aMsg" placeholder="Хотим на море в марте, двое взрослых и ребёнок" data-ia="placeholder:ask_ph"></textarea>
+   <label class="check"><input type="checkbox" id="aAgree" checked=""><span data-i="ask_agree">Согласен(на) на обработку персональных данных</span></label>
+   <button class="btn btn-y" style="width:100%" type="submit"><i class="ti ti-phone-call" aria-hidden="true"></i><span data-i="ask_btn">Перезвоните мне</span></button>
+   <div class="note hidden" id="aRes" aria-live="polite"></div>
+  </form>
+ </div>
+</section>
+<section style="padding:56px 0">
+ <div class="wrap">
+  <div class="final">
+   <div class="swoosh" aria-hidden="true"></div>
+   <div class="in">
+    <h2 data-i="fin_h">Готовы к новым впечатлениям?</h2>
+    <p data-i="fin_p">Напишите, куда хотите, — пришлём варианты под ваш бюджет.</p>
+    <div style="display:flex;gap:12px;flex-wrap:wrap"><a class="btn btn-y" href="#" data-wa="Здравствуйте! Хочу спланировать путешествие." data-wk="wa_plan" data-track="final"><i class="ti ti-brand-whatsapp" aria-hidden="true"></i><span data-i="wa_write">Написать в WhatsApp</span></a><a class="btn btn-gl" href="tel:+996559494962"><i class="ti ti-phone" aria-hidden="true"></i>+996 559 494 962</a></div>
+   </div>
+   <div class="qr"><div id="qrFinal"></div><small data-i="qr_s">Наведите камеру телефона — откроется чат в WhatsApp</small></div>
+  </div>
+ </div>
+</section>
+</main>
+<footer id="contacts">
+ <div class="wrap">
+  <div class="fcols">
+   <div>
+    <a class="logo" href="index.html"><span class="lt"><i class="ti ti-plane-departure" aria-hidden="true"></i><b style="color:#fff">ONLINETOUR<span style="color:#FFD500">.KG</span></b></span></a>
+    <p style="margin:14px 0 0;font-size:15px" data-i="foot_p">Подбираем отдых, после которого хочется вернуться.</p>
+    <ul style="margin-top:14px"><li><a href="tel:+996559494962">+996 559 494 962</a></li><li><a href="#" data-wa="Здравствуйте!" data-wk="wa_hi">WhatsApp</a></li><li><a href="https://www.instagram.com/onlinetour.kg/" target="_blank" rel="noopener">@onlinetour.kg</a></li></ul>
+   </div>
+   <div><h4 data-i="f_t">Туристам</h4><ul><li><a href="index.html#hot" data-i="ft1">Горящие туры</a></li><li><a href="tury.html#dest" data-i="ft2">Направления</a></li><li><a href="rassrochka.html#credit" data-i="n2">Рассрочка</a></li><li><a href="tury.html#docs" data-i="ft4">Визы и документы</a></li></ul></div>
+   <div><h4 data-i="f_c">Клиентам</h4><ul><li><a href="o-kompanii.html#trust" data-i="fc1">Проверить компанию</a></li><li><a href="kabinet.html#contract" data-i="my_c">Мой договор</a></li><li><a href="kabinet.html#trip" data-i="my_t">Моя поездка</a></li><li><a href="privacy.html" data-i="fc4">Политика конфиденциальности</a></li></ul></div>
+   <div><h4 data-i="f_o">Офис</h4><p style="font-size:15px;margin:0" data-i="f_addr">г. Бишкек, ул. Исы Ахунбаева, 109, 3 этаж<br>Пн–Пт 10:00–18:00<br>Сб–Вс 11:00–16:00</p>
+    <a class="btn btn-o" style="margin-top:14px;min-height:46px" href="https://2gis.kg/bishkek/firm/70000001084684620" target="_blank" rel="noopener"><i class="ti ti-route" aria-hidden="true"></i><span data-i="f_route">Построить маршрут</span></a></div>
+  </div>
+  <div class="req"><span data-i="req">ОсОО «АйСултан» · ИНН 02901202410102 · ОКПО 32539580 · Рег. № 226632-3301-ООО от 29.01.2024 · Юр. адрес: г. Бишкек, Октябрьский район, ул. Юнусалиева, 52/2 · Директор: Акжолова Элзара Акжоловна · <a href="https://www.osoo.kg/inn/02901202410102/" target="_blank" rel="noopener">Выписка на osoo.kg</a></span><br>© <span id="year"></span> ONLINETOUR.KG</div>
+ </div>
+</footer>
+<div class="mbar" id="mbar">
+ <a class="btn btn-o" href="tel:+996559494962"><i class="ti ti-phone" aria-hidden="true"></i><span data-i="call">Позвонить</span></a>
+ <a class="btn btn-wa" href="#" data-wa="Здравствуйте! Хочу подобрать тур." data-wk="wa_pick" data-track="mbar"><i class="ti ti-brand-whatsapp" aria-hidden="true"></i>WhatsApp</a>
+</div>
+<div class="fab">
+ <div class="fab-menu">
+  <a class="btn btn-wa" href="#" data-wa="Здравствуйте! Хочу подобрать тур." data-wk="wa_pick" data-track="fab"><i class="ti ti-brand-whatsapp" aria-hidden="true"></i><span data-i="wa_write">Написать в WhatsApp</span></a>
+  <a class="btn btn-o" href="tel:+996559494962"><i class="ti ti-phone" aria-hidden="true"></i>+996 559 494 962</a>
+ </div>
+ <button class="fab-main" aria-label="Связаться с нами" data-ia="aria-label:fab_al" data-wa="Здравствуйте! Хочу подобрать тур." data-wk="wa_pick" data-track="fab_main"><i class="ti ti-brand-whatsapp" aria-hidden="true"></i></button>
+</div>
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="mTitle">
+ <div class="box">
+  <button class="x" id="mClose" aria-label="Закрыть" data-ia="aria-label:close">×</button>
+  <div class="ic" style="margin:0 auto 14px"><i class="ti ti-beach" aria-hidden="true"></i></div>
+  <h3 id="mTitle" style="font-size:22px;font-weight:800;margin-bottom:10px" data-i="m_h">Подобрать тур? Это бесплатно</h3>
+  <p style="color:var(--mu);margin:0 0 20px" data-i="m_p">Напишите, куда и когда хотите поехать, — пришлём лучшие варианты.</p>
+  <a class="btn btn-wa" style="width:100%" href="#" data-wa="Здравствуйте! Хочу подобрать тур под мой бюджет." data-wk="wa_popup" data-track="popup"><i class="ti ti-brand-whatsapp" aria-hidden="true"></i><span data-i="wa_write">Написать в WhatsApp</span></a>
+ </div>
+</div>
+<div id="memo-print"></div>
+</div>
+<script src="js/secure-upload.js"></script>
+<script src="js/site.js"></script>
+</body>
+</html>
