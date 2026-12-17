@@ -41,7 +41,8 @@ var C_HEAD = ['Номер договора', 'Код клиента', 'Клие�
 // Клиент видит в кабинете, какие платежи уже закрыты, какой следующий и не просрочен ли он.
 var C = {}; C_HEAD.forEach(function (h, i) { C[h] = i; });
 
-var P_HEAD = ['Дата оплаты', 'Номер договора', 'Сумма', 'Валюта', 'Статус', 'Откуда', 'Файл квитанции', 'Заметка (для себя)', 'Получено', 'За что'];
+var P_HEAD = ['Дата оплаты', 'Номер договора', 'Сумма', 'Валюта', 'Статус', 'Откуда', 'Файл квитанции', 'Заметка (для себя)', 'Получено', 'ID оплаты', 'За что'];
+var P_PURPOSE = P_HEAD.indexOf('За что');   // колонка «За что» (ищем по имени, чтобы не зависеть от порядка)
 var I_HEAD = ['Время', 'Тип', 'Номер договора', 'Файлы', 'Ключ шифрования', 'Обработано'];
 var L_HEAD = ['Время', 'Телефон', 'Когда звонить', 'Сообщение', 'Язык', 'Страница'];
 var G_HEAD = ['Время', 'Событие', 'Номер договора'];
@@ -234,8 +235,11 @@ function saveDocuments_(d) {
     var payDate = /^\d{4}-\d{2}-\d{2}$/.test(String(d.payDate || '')) ? String(d.payDate) : Utilities.formatDate(new Date(), 'Asia/Bishkek', 'yyyy-MM-dd');
     var purpose = PAY_PURPOSES.indexOf(String(d.purpose)) >= 0 ? String(d.purpose) : '';
     var psh = sheet_(SHEETS.payments);
-    if (!psh.getRange(1, P_HEAD.length).getValue()) psh.getRange(1, P_HEAD.length).setValue(P_HEAD[P_HEAD.length - 1]).setFontWeight('bold');
-    psh.appendRow([payDate, number, amount, cur, PAY_STATUSES[0], 'Квитанция с сайта', urls.join('\n'), '', new Date(), purpose]);
+    if (!psh.getRange(1, P_PURPOSE + 1).getValue()) psh.getRange(1, P_PURPOSE + 1).setValue('За что').setFontWeight('bold');
+    var prow = [payDate, number, amount, cur, PAY_STATUSES[0], 'Квитанция с сайта', urls.join('\n'), '', new Date()];
+    prow[P_PURPOSE] = purpose;
+    for (var k = 0; k < prow.length; k++) if (prow[k] === undefined) prow[k] = '';
+    psh.appendRow(prow);
     tgReceipt_(psh.getLastRow(), number, amount, cur, payDate, saved, purpose);
   } else if (STEPS.indexOf(found.status) < 1) {
     // Клиент прислал договор: двигаем статус на «Договор подписан»
@@ -456,7 +460,7 @@ function publicStatus_(c) {
   var payments = sheet_(SHEETS.payments).getDataRange().getValues().slice(1)
     .filter(function (p) { return normNumber_(p[1]) === c.number && p[4] !== PAY_STATUSES[2]; })
     .map(function (p) {
-      return { date: dateStr_(p[0]), amount: parseAmount_(p[2]), cur: String(p[3] || c.currency), status: p[4] === PAY_STATUSES[1] ? 'confirmed' : 'pending', purpose: PAY_PURPOSES.indexOf(String(p[9] || '')) >= 0 ? String(p[9]) : '' };
+      return { date: dateStr_(p[0]), amount: parseAmount_(p[2]), cur: String(p[3] || c.currency), status: p[4] === PAY_STATUSES[1] ? 'confirmed' : 'pending', purpose: PAY_PURPOSES.indexOf(String(p[P_PURPOSE] || '')) >= 0 ? String(p[P_PURPOSE]) : '' };
     })
     .sort(function (a, b) { return a.date < b.date ? -1 : 1; });
   var total = parseAmount_(r[C['Стоимость тура']]);
