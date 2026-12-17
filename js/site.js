@@ -219,6 +219,17 @@ let pubKeyP = null, keyIdP = null;
 function uploadKey(){ if(!CFG.uploadKey || !window.OTCrypto) return Promise.reject(Object.assign(new Error('no_key'), {code:'no_key'})); return pubKeyP || (pubKeyP = OTCrypto.parsePublicKey(CFG.uploadKey)); }
 function uploadKeyId(){ return keyIdP || (keyIdP = OTCrypto.keyId(JSON.parse(CFG.uploadKey))); }
 /* Фото уменьшаем до 2000 px и пересохраняем в JPEG: так отправка быстрее, а исходные метаданные (геолокация) удаляются */
+/* Квитанция как есть: фото → JPEG (до 2000 px), PDF без изменений. */
+async function plainReceipts(list){
+  const out = []; let total = 0;
+  for(let i = 0; i < list.length; i++){
+    let f = list[i];
+    if(f.type !== 'application/pdf'){ try{ const c = await fileToCanvas(f, 2000); const b = await new Promise(ok => c.toBlob(ok, 'image/jpeg', 0.85)); if(b) f = new File([b], 'receipt.jpg', {type:'image/jpeg'}); }catch(e){} }
+    total += f.size; if(total > MAX_SEND) throw Object.assign(new Error('local_too_big'), {code:'local_too_big'});
+    out.push({field: 'receipt_' + (i + 1), plain: true, data: await readB64(f)});
+  }
+  return out;
+}
 async function shrinkImage(file){
   if(!/^image\/(jpeg|png|webp|heic|heif)$/i.test(file.type) || file.size < 500 * 1024) return file;
   try{ const c = await fileToCanvas(file, 2000); const blob = await new Promise(ok => c.toBlob(ok, 'image/jpeg', 0.82)); return blob && blob.size < file.size ? new File([blob], file.name.replace(/\.[^.]+$/, '') + '.jpg', {type:'image/jpeg'}) : file; }
@@ -714,9 +725,11 @@ $('#rSend').onclick = async () => {
     showNote(rMsg, L('Мы открыли WhatsApp — прикрепите квитанции к сообщению и отправьте менеджеру.','WhatsApp ачылды — квитанцияларды билдирүүгө тиркеп, менеджерге жөнөтүңүз.'), 'ok'); return;
   }
   const btn = $('#rSend'); btn.disabled = true;
-  showNote(rMsg, L('Шифруем и отправляем…','Шифрлеп, жөнөтүп жатабыз…'), 'info');
+  showNote(rMsg, L('Отправляем…','Жөнөтүп жатабыз…'), 'info');
   try{
-    const files = await encryptAll(rFiles.map((f, i) => [f, 'receipt_' + (i + 1)]));
+    // Квитанции (по решению агентства) уходят без шифрования: так их фото приходит менеджеру в Telegram.
+    // Паспорт и договор по-прежнему шифруются (encryptAll).
+    const files = await plainReceipts(rFiles);
     await sendToScript({type:'receipt', contract:n, code, amount, currency:$('#rCur').value, payDate:$('#rDate').value, consent:true, keyId: await uploadKeyId(), files});
     rFiles = []; renderRList(); $('#rAmount').value = ''; statusCache = {}; loadPays(); loadSummary(); track('receipt_sent');
     showNote(rMsg, L('Квитанция отправлена ✅ Менеджер проверит оплату и подтвердит её.','Квитанция жөнөтүлдү ✅ Менеджер төлөмдү текшерип, ырастайт.'), 'ok');

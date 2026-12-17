@@ -68,6 +68,9 @@ function onOpen() {
     .addItem('Новый договор', 'menuNewContract')
     .addItem('Ссылка для клиента (выделенная строка)', 'menuClientLink')
     .addSeparator()
+    .addItem('Подключить Telegram', 'menuTelegram')
+    .addItem('Отключить Telegram', 'menuTelegramOff')
+    .addSeparator()
     .addItem('Первая настройка', 'setup')
     .addToUi();
 }
@@ -175,6 +178,8 @@ function saveLead_(d) {
   if (!/\d{9,}/.test(phone.replace(/\D/g, ''))) return { ok: false, error: 'bad_phone' };
   sheet_(SHEETS.leads).appendRow([new Date(), "'" + phone, clean_(d.time, 60), clean_(d.message, 1000), clean_(d.lang, 5), clean_(d.page, 300)]);
   notify_('Новая заявка с сайта', 'Новая заявка на обратный звонок.');
+  tgSend_('sendMessage', { text: '📞 <b>Заявка на звонок</b>\n' + esc_(phone) + (d.time ? '\nКогда: ' + esc_(clean_(d.time, 60)) : '') +
+    (d.message ? '\n' + esc_(clean_(d.message, 600)) : '') + '\n#заявка' });
   return { ok: true };
 }
 
@@ -200,18 +205,23 @@ function saveDocuments_(d) {
     if (bytes.length > LIMITS.maxFileBytes) return { ok: false, error: 'file_too_big' };
     total += bytes.length;
     if (total > LIMITS.maxTotalBytes) return { ok: false, error: 'too_big' };
-    if (!isEncrypted_(bytes)) return { ok: false, error: 'not_encrypted' };
+    // Квитанции агентство решило принимать без шифрования (фото уходит в Telegram).
+    // Всё остальное (паспорт, договор, анкета) — только зашифрованное.
+    var kind = isEncrypted_(bytes) ? { ext: 'otenc', mime: 'application/octet-stream' } : (d.type === 'receipt' ? plainKind_(bytes) : null);
+    if (!kind) return { ok: false, error: 'not_encrypted' };
     var field = String(f.field || 'file').replace(/[^a-z0-9_-]/gi, '').slice(0, 30) || 'file';
-    blobs.push({ field: field, bytes: bytes });
+    blobs.push({ field: field, bytes: bytes, kind: kind });
   }
 
   var number = found.number;
   var folder = contractFolder_(number, found);
   var stamp = Utilities.formatDate(new Date(), 'Asia/Bishkek', 'yyyy-MM-dd_HH-mm-ss');
-  var urls = blobs.map(function (b, idx) {
-    var name = stamp + '_' + d.type + '_' + (idx + 1) + '_' + b.field + '.otenc';
-    return folder.createFile(Utilities.newBlob(b.bytes, 'application/octet-stream', name)).getUrl();
+  var saved = blobs.map(function (b, idx) {
+    var name = stamp + '_' + d.type + '_' + (idx + 1) + '_' + b.field + '.' + b.kind.ext;
+    var blob = Utilities.newBlob(b.bytes, b.kind.mime, name);
+    return { url: folder.createFile(blob).getUrl(), blob: blob, kind: b.kind };
   });
+  var urls = saved.map(function (x) { return x.url; });
 
   var keyId = clean_(d.keyId, 20);
   sheet_(SHEETS.inbox).appendRow([new Date(), typeLabel_(d.type), number, urls.join('\n'), keyId, false]);
@@ -219,17 +229,188 @@ function saveDocuments_(d) {
   if (d.type === 'receipt') {
     var cur = CURRENCIES.indexOf(String(d.currency)) >= 0 ? String(d.currency) : found.currency;
     var payDate = /^\d{4}-\d{2}-\d{2}$/.test(String(d.payDate || '')) ? String(d.payDate) : Utilities.formatDate(new Date(), 'Asia/Bishkek', 'yyyy-MM-dd');
-    sheet_(SHEETS.payments).appendRow([payDate, number, amount, cur, PAY_STATUSES[0], 'Квитанция с сайта', urls.join('\n'), '', new Date()]);
+    var psh = sheet_(SHEETS.payments);
+    psh.appendRow([payDate, number, amount, cur, PAY_STATUSES[0], 'Квитанция с сайта', urls.join('\n'), '', new Date()]);
+    tgReceipt_(psh.getLastRow(), number, amount, cur, payDate, saved);
   } else if (STEPS.indexOf(found.status) < 1) {
     // Клиент прислал договор: двигаем статус на «Договор подписан»
     setContractCell_(found.row, 'Статус', STEPS[1]);
   }
   setContractCell_(found.row, 'Обновлён', new Date());
   log_(typeLabel_(d.type) + ': файлов ' + urls.length, number);
+  var enc = saved.some(function (x) { return x.kind.ext === 'otenc'; });
   notify_('Onlinetour: ' + typeLabel_(d.type).toLowerCase() + ' ' + number,
     typeLabel_(d.type) + ' по договору ' + number + ', файлов: ' + urls.length +
-    '.\nФайлы зашифрованы. Откройте их страницей tools/decrypt.html вашим ключом.');
+    (enc ? '.\nФайлы зашифрованы. Откройте их страницей tools/decrypt.html вашим ключом.' : '.\nФайлы в папке договора на Google Диске.'));
+  if (d.type !== 'receipt') {
+    tgSend_('sendMessage', { text: '📄 <b>' + esc_(typeLabel_(d.type)) + '</b> · ' + tag_(number) + '\nФайлов: ' + urls.length +
+      ' (зашифрованы, открыть в tools/decrypt.html)\n<a href="' + folder.getUrl() + '">Папка договора</a>' });
+  }
   return { ok: true, files: urls.length };
+}
+
+/* ===================== TELEGRAM ===================== */
+/*
+ * Бот присылает владельцу: заявки, договоры и квитанции (с фото) с тегом #OT…,
+ * по которому их легко найти поиском в Telegram. Под квитанцией — кнопки
+ * «Подтвердить» / «Отклонить»: статус меняется в листе «Оплаты», клиент видит это на сайте.
+ * Напишите боту номер договора (OT-XXXXXX) — он ответит статусом и остатком.
+ * Токен и чат хранятся в «Свойствах скрипта» (TG_TOKEN, TG_CHAT_ID), не в коде.
+ * Бот отвечает только чату владельца.
+ */
+
+function menuTelegram() {
+  var ui = SpreadsheetApp.getUi(), props = PropertiesService.getScriptProperties();
+  if (!props.getProperty('TG_TOKEN')) {
+    var r = ui.prompt('Подключить Telegram',
+      '1) В Telegram откройте @BotFather → /newbot, придумайте имя.\n2) Вставьте сюда токен, который он пришлёт:', ui.ButtonSet.OK_CANCEL);
+    if (r.getSelectedButton() !== ui.Button.OK) return;
+    var token = String(r.getResponseText() || '').trim();
+    if (!/^\d+:[\w-]{30,}$/.test(token)) { ui.alert('Это не похоже на токен бота. Попробуйте ещё раз.'); return; }
+    var me = tgCall_(token, 'getMe', {});
+    if (!me || !me.ok) { ui.alert('Telegram не принял токен. Проверьте его и попробуйте ещё раз.'); return; }
+    props.setProperty('TG_TOKEN', token);
+    tgCall_(token, 'deleteWebhook', {});
+    ui.alert('Бот @' + me.result.username + ' подключён.\n\nТеперь в Telegram создайте закрытую группу (например «Onlinetour — договоры»), ' +
+      'добавьте в неё бота и напишите в группе /start@' + me.result.username + '.\nМожно и без группы: откройте бота и нажмите «Start».\n' +
+      'Затем снова выберите Onlinetour → «Подключить Telegram».');
+    return;
+  }
+  if (!props.getProperty('TG_CHAT_ID')) {
+    var up = tgCall_(props.getProperty('TG_TOKEN'), 'getUpdates', { timeout: 0 });
+    var msgs = (up && up.ok ? up.result : []).filter(function (u) { return u.message && /^\/start/.test(u.message.text || ''); });
+    if (!msgs.length) { ui.alert('Бот пока не получил /start. Откройте бота в Telegram, нажмите «Start» и повторите.'); return; }
+    var chat = msgs[msgs.length - 1].message.chat;
+    var who = chat.title ? 'Группа «' + chat.title + '»' : [chat.first_name, chat.last_name].filter(String).join(' ') + (chat.username ? ' (@' + chat.username + ')' : '');
+    var ok = ui.alert('Подключить этот аккаунт Telegram?', who + '\n\nСообщения о договорах будут приходить только сюда.', ui.ButtonSet.YES_NO);
+    if (ok !== ui.Button.YES) return;
+    props.setProperty('TG_CHAT_ID', String(chat.id));
+    props.setProperty('TG_OFFSET', String(up.result[up.result.length - 1].update_id + 1));
+    ScriptApp.getProjectTriggers().forEach(function (t) { if (t.getHandlerFunction() === 'tgPoll') ScriptApp.deleteTrigger(t); });
+    ScriptApp.newTrigger('tgPoll').timeBased().everyMinutes(1).create();
+    tgSend_('sendMessage', { text: '✅ Бот Onlinetour подключён. Сюда будут приходить заявки, договоры и квитанции.\nПоиск по договору: #OT и номер без дефиса. Напишите номер договора, чтобы узнать статус.' });
+    ui.alert('Готово! Проверьте Telegram: бот прислал приветствие.');
+    return;
+  }
+  ui.alert('Telegram уже подключён. Чтобы подключить другой аккаунт, выберите «Отключить Telegram», затем подключите заново.');
+}
+
+function menuTelegramOff() {
+  var props = PropertiesService.getScriptProperties();
+  ['TG_TOKEN', 'TG_CHAT_ID', 'TG_OFFSET'].forEach(function (k) { props.deleteProperty(k); });
+  ScriptApp.getProjectTriggers().forEach(function (t) { if (t.getHandlerFunction() === 'tgPoll') ScriptApp.deleteTrigger(t); });
+  SpreadsheetApp.getUi().alert('Telegram отключён.');
+}
+
+function tgCall_(token, method, payload, blob) {
+  try {
+    var opt = { method: 'post', muteHttpExceptions: true };
+    if (blob) { opt.payload = payload; } else { opt.contentType = 'application/json'; opt.payload = JSON.stringify(payload); }
+    return JSON.parse(UrlFetchApp.fetch('https://api.telegram.org/bot' + token + '/' + method, opt).getContentText());
+  } catch (err) { return { ok: false }; }
+}
+
+/** Отправка владельцу. Без настроенного Telegram ничего не делает; ошибки не мешают приёму документов. */
+function tgSend_(method, payload, withFile) {
+  var props = PropertiesService.getScriptProperties(), token = props.getProperty('TG_TOKEN'), chat = props.getProperty('TG_CHAT_ID');
+  if (!token || !chat) return null;
+  payload.chat_id = chat;
+  if (!withFile) payload.parse_mode = 'HTML';
+  return tgCall_(token, method, payload, withFile);
+}
+
+function tag_(number) { return '#' + String(number).replace(/-/g, ''); }
+function esc_(t) { return String(t == null ? '' : t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+function dmy_(iso) { var m = String(iso).match(/^(\d{4})-(\d{2})-(\d{2})/); return m ? m[3] + '.' + m[2] + '.' + m[1] : String(iso); }
+
+function payButtons_(row) {
+  return JSON.stringify({ inline_keyboard: [[{ text: '✅ Подтвердить', callback_data: 'pay:' + row + ':ok' }, { text: '❌ Отклонить', callback_data: 'pay:' + row + ':no' }]] });
+}
+
+function tgReceipt_(row, number, amount, cur, payDate, saved) {
+  var caption = '💳 <b>Квитанция</b> · ' + tag_(number) + '\n' + formatMoney_(amount) + ' ' + cur + ' · оплата ' + dmy_(payDate) + '\nСтатус: На проверке';
+  var first = true;
+  saved.forEach(function (x) {
+    var isImg = /^image\//.test(x.kind.mime), isFile = x.kind.ext !== 'otenc';
+    var p = { caption: first ? caption : tag_(number), parse_mode: 'HTML' };
+    if (first) p.reply_markup = payButtons_(row);
+    if (isFile) { p[isImg ? 'photo' : 'document'] = x.blob; tgSend_(isImg ? 'sendPhoto' : 'sendDocument', p, true); }
+    else if (first) { p.text = caption + '\n(файл зашифрован)'; delete p.caption; tgSend_('sendMessage', p); }
+    first = false;
+  });
+}
+
+/** Запускается каждую минуту: кнопки под квитанциями и вопросы о статусе. */
+function tgPoll() {
+  var props = PropertiesService.getScriptProperties(), token = props.getProperty('TG_TOKEN'), chat = props.getProperty('TG_CHAT_ID');
+  if (!token || !chat) return;
+  var lock = LockService.getScriptLock();
+  if (!lock.tryLock(5000)) return;
+  try {
+    var up = tgCall_(token, 'getUpdates', { offset: Number(props.getProperty('TG_OFFSET') || 0), timeout: 0, allowed_updates: ['message', 'callback_query'] });
+    if (!up || !up.ok || !up.result.length) return;
+    up.result.forEach(function (u) {
+      props.setProperty('TG_OFFSET', String(u.update_id + 1));
+      try { tgHandle_(token, chat, u); } catch (err) { log_('Telegram: ' + String(err && err.message || err).slice(0, 150), ''); }
+    });
+  } finally { lock.releaseLock(); }
+}
+
+function tgHandle_(token, chat, u) {
+  if (u.callback_query) {
+    var q = u.callback_query;
+    if (!q.message || String(q.message.chat.id) !== chat) { tgCall_(token, 'answerCallbackQuery', { callback_query_id: q.id }); return; }
+    var m = String(q.data || '').match(/^pay:(\d+):(ok|no)$/);
+    if (!m) return;
+    var sh = sheet_(SHEETS.payments), row = Number(m[1]);
+    if (row < 2 || row > sh.getLastRow()) { tgCall_(token, 'answerCallbackQuery', { callback_query_id: q.id, text: 'Строка не найдена' }); return; }
+    var v = sh.getRange(row, 1, 1, 5).getValues()[0], number = normNumber_(v[1]);
+    var cap = String(q.message.caption || q.message.text || '');
+    if (cap.indexOf(tag_(number)) < 0) { tgCall_(token, 'answerCallbackQuery', { callback_query_id: q.id, text: 'Не совпадает номер договора' }); return; }
+    var st = m[2] === 'ok' ? PAY_STATUSES[1] : PAY_STATUSES[2];
+    sh.getRange(row, 5).setValue(st);
+    var c = findRow_(number);
+    if (c) setContractCell_(c, 'Обновлён', new Date());
+    log_('Telegram: оплата ' + st.toLowerCase(), number);
+    var newCap = cap.replace(/Статус: .*$/m, 'Статус: ' + (m[2] === 'ok' ? '✅ Подтверждено' : '❌ Отклонено'));
+    var base = { chat_id: chat, message_id: q.message.message_id, reply_markup: JSON.stringify({ inline_keyboard: [] }) };
+    if (q.message.caption != null) { base.caption = newCap; tgCall_(token, 'editMessageCaption', base); }
+    else { base.text = newCap; tgCall_(token, 'editMessageText', base); }
+    tgCall_(token, 'answerCallbackQuery', { callback_query_id: q.id, text: st });
+    return;
+  }
+  var msg = u.message;
+  if (!msg || String(msg.chat.id) !== chat) return;
+  // группа стала «супергруппой» — у неё новый id
+  if (msg.migrate_to_chat_id) { PropertiesService.getScriptProperties().setProperty('TG_CHAT_ID', String(msg.migrate_to_chat_id)); return; }
+  if (!msg.text || (msg.chat.type !== 'private' && !/OT-?[A-Z0-9]{4,12}/i.test(msg.text) && !/^\/(status|start)/.test(msg.text))) return;
+  var num = String(msg.text || '').toUpperCase().match(/OT-?[A-Z0-9]{4,12}/);
+  if (!num) { tgCall_(token, 'sendMessage', { chat_id: chat, text: 'Напишите номер договора (в группе: /status OT-7U5TXH) — пришлю статус и остаток. Все сообщения по договору: поиск по #OT и номеру без дефиса.' }); return; }
+  var n = normNumber_(num[0].replace(/^OT-?/, 'OT-'));
+  var r = findRow_(n);
+  if (!r) { tgCall_(token, 'sendMessage', { chat_id: chat, text: 'Договор ' + n + ' не найден.' }); return; }
+  var vals = sheet_(SHEETS.contracts).getRange(r, 1, 1, C_HEAD.length).getValues()[0];
+  var s = publicStatus_({ number: n, row: r, values: vals, status: String(vals[C['Статус']] || STEPS[0]), currency: String(vals[C['Валюта']] || 'USD') });
+  tgCall_(token, 'sendMessage', { chat_id: chat, parse_mode: 'HTML', text: '📋 ' + tag_(n) + '\nСтатус: ' + esc_(s.status) +
+    '\nСтоимость: ' + (s.total ? formatMoney_(s.total) + ' ' + s.currency : '—') + '\nОплачено: ' + formatMoney_(s.paid) + ' ' + s.currency +
+    '\nОсталось: ' + (s.remaining == null ? '—' : formatMoney_(s.remaining) + ' ' + s.currency) +
+    '\nКвитанции: ' + s.receipts.confirmed + ' ✓ · ' + s.receipts.pending + ' ⏳' });
+}
+
+function findRow_(number) {
+  var vals = sheet_(SHEETS.contracts).getRange(1, 1, Math.max(1, sheet_(SHEETS.contracts).getLastRow()), 1).getValues();
+  for (var i = 1; i < vals.length; i++) if (normNumber_(vals[i][0]) === number) return i + 1;
+  return 0;
+}
+
+/** Тип открытого файла квитанции по первым байтам (а не по имени). */
+function plainKind_(b) {
+  var h = function (i) { return (b[i] + 256) % 256; };
+  if (b.length < 8) return null;
+  if (h(0) === 0xFF && h(1) === 0xD8 && h(2) === 0xFF) return { ext: 'jpg', mime: 'image/jpeg' };
+  if (h(0) === 0x89 && h(1) === 0x50 && h(2) === 0x4E && h(3) === 0x47) return { ext: 'png', mime: 'image/png' };
+  if (h(0) === 0x25 && h(1) === 0x50 && h(2) === 0x44 && h(3) === 0x46) return { ext: 'pdf', mime: 'application/pdf' };
+  return null;
 }
 
 /* ===================== СТАТУС ДЛЯ КЛИЕНТА ===================== */
