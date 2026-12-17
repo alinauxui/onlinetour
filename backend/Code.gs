@@ -265,10 +265,11 @@ function menuTelegram() {
     var r = ui.prompt('Подключить Telegram',
       '1) В Telegram откройте @BotFather → /newbot, придумайте имя.\n2) Вставьте сюда токен, который он пришлёт:', ui.ButtonSet.OK_CANCEL);
     if (r.getSelectedButton() !== ui.Button.OK) return;
-    var token = String(r.getResponseText() || '').trim();
-    if (!/^\d+:[\w-]{30,}$/.test(token)) { ui.alert('Это не похоже на токен бота. Попробуйте ещё раз.'); return; }
+    var found = String(r.getResponseText() || '').replace(/\s+/g, '').match(/\d{6,}:[\w-]{30,}/);
+    if (!found) { ui.alert('Это не похоже на токен бота. Скопируйте из последнего сообщения BotFather строку вида 123456789:AAE… и попробуйте ещё раз.'); return; }
+    var token = found[0];
     var me = tgCall_(token, 'getMe', {});
-    if (!me || !me.ok) { ui.alert('Telegram не принял токен. Проверьте его и попробуйте ещё раз.'); return; }
+    if (!me || !me.ok) { ui.alert('Telegram не принял токен' + (me && me.description ? ' (' + me.description + ')' : ' (нет связи с Telegram)') + '. Возможно, это старый токен: берите его из самого последнего сообщения BotFather.'); return; }
     props.setProperty('TG_TOKEN', token);
     tgCall_(token, 'deleteWebhook', {});
     ui.alert('Бот @' + me.result.username + ' подключён.\n\nТеперь в Telegram создайте закрытую группу (например «Onlinetour — договоры»), ' +
