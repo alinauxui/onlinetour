@@ -79,7 +79,7 @@ const KY = {
   c_num:'Келишимдин номери', ru_note:'Эскертүү: келишимдин тексти расмий юридикалык документ катары орус тилинде түзүлөт.',
   ct1:'1. Буйрутмачынын маалыматтары',
   ct_note:'<b>Паспорттун сүрөтү эмне үчүн керек?</b> Маалыматтарды кол менен көчүрбөө үчүн гана. Сүрөт келишим менен бирге агенттикке жөнөтүлөт — ал туроператорго брондоо үчүн керек. <b>Жүктөгүңүз келбейби?</b> Талааларды өзүңүз толтуруңуз, маалыматтарды менеджерге WhatsApp аркылуу жөнөтүңүз же келишимге биздин кеңседе кол коюңуз.',
-  drop_t:'Паспортту сүрөткө тартуу же жүктөө', drop_s:'Ачылган бетин толугу менен жана жаркылдатпай тартыңыз: «&lt;&lt;&lt;» белгилери бар ылдыйкы эки сап көрүнүп турушу керек.',
+  drop_t:'Паспорттун сүрөтү же «Түндүк» скриншоту', drop_s:'Эл аралык паспорттун, ID-картанын ачылышынын сүрөтү же «Түндүк» тиркемесиндеги документтин скриншоту ылайыктуу. Толугу менен, жаркылдатпай тартыңыз — маалыматтар өзү толтурулат.',
   f_sur:'Фамилиясы (паспорттогудай)', f_name:'Аты (паспорттогудай)', f_pass:'Паспорттун номери', f_birth:'Туулган күнү', f_exp:'Паспорттун жарактуу мөөнөтү',
   f_nat:'Жарандыгы', f_addr:'Жашаган дареги', f_email:'Электрондук почта (милдеттүү эмес)', dmy:'КК.АА.ЖЖЖЖ',
   ct2:'2. Ким барат', c_self:'Мен да барам (№1 турист — жогорудагы паспорттун маалыматтары)', c_add:'Турист кошуу', ct3:'3. Кол тамга',
@@ -108,6 +108,9 @@ const KY = {
   cab_al:'Кабинеттин бөлүмдөрү',
   sum_e:'Жеке кабинет', sum_h:'Менин турум', sum_b:'Турумду көрсөтүү', sum_t:'Жыйынтык',
   rs_h:'Бөлүп төлөөнү тариздедиңизби?', rs_p:'Төлөм графиги, төлөмдөр жана квитанциялар — жеке кабинетте. Келишимдин номери жана коду менеджерден келет.', rs_b:'Кабинетке өтүү', cab_m:'Кабинет',
+  hc_b:'Тур сатып алдыңызбы? Менин кабинетим', hc_s:'Төлөмдөр, калдык, келишим жана документтер', rem:'Ушул телефондо эстеп калуу (бөтөн түзмөктө күйгүзбөңүз)', out:'Чыгуу', forgot:'Кодду унуттуңузбу?',
+  code_note2:'Номерди жана кодду менеджер жөнөтөт. Коддон башка номер боюнча төлөмдөрүңүз гана көрүнөт. Квитанция жөнөтүү жана тур маалыматын көрүү үчүн код керек.',
+  r_for:'Эмне үчүн төлөм', pf1:'Алдын ала төлөм', pf2:'Кошумча төлөм', pf3:'Толук төлөм', pf4:'Виза', pf5:'Камсыздандыруу', pf6:'Башка',
   wa_q:'Саламатсызбы! Менде суроо бар.', wa_plan:'Саламатсызбы! Саякат пландагым келет.', wa_hi:'Саламатсызбы!', wa_popup:'Саламатсызбы! Бюджетиме ылайык тур тандагым келет.'
 };
 const CFG = {
@@ -182,7 +185,7 @@ Object.assign(KY, {
   pp_s3:'Кол коюп, бардык барактарын сүрөткө тартыңыз же сканерлеңиз.',
   pp2:'2. Кол коюлган келишимди жана документтерди жүктөңүз', pp_name:'Фамилиясы жана аты',
   pp_ct:'Кол коюлган келишим', pp_cts:'PDF же бардык барактардын сүрөтү. Бир нече файл тандасаңыз болот.',
-  pp_docs:'Туристтердин паспорттору жана башка документтер', pp_docss:'Ар бир туристтин эл аралык паспортунун сүрөтү, керек болсо — туулгандыгы тууралуу күбөлүк.',
+  pp_docs:'Туристтердин паспорттору жана башка документтер', pp_docss:'Ар бир туристтин эл аралык паспортунун сүрөтү же «Түндүк» скриншоту, керек болсо — туулгандыгы тууралуу күбөлүк.',
   pp_send:'Шифрлеп жөнөтүү', pp_dl_note:'Жүктөлгөн келишимге келишимдин номери, кардардын коду жана турдун шарттары дароо жазылат.', r_amount:'Төлөмдүн суммасы', r_cur:'Валюта', r_date:'Төлөм күнү'
 });
 /* Номер и код вводятся один раз: все поля номера (data-num) и кода (data-code) синхронизируются */
@@ -195,9 +198,9 @@ codeInputs.forEach(i => i.addEventListener('input', () => { i.value = i.value.re
 let statusCache = {};
 async function fetchStatus(){
   const {n, code} = creds();
-  if(!n || code.length !== 6) return {ok:false, error:'need_code'};
+  if(!n || (code.length !== 6 && code.length !== 0)) return {ok:false, error:'need_code'};
   const key = n + '|' + code;
-  if(!statusCache[key]) statusCache[key] = fetch(CFG.appsScriptUrl + '?contract=' + encodeURIComponent(n) + '&code=' + encodeURIComponent(code)).then(r => r.json()).catch(e => { delete statusCache[key]; throw e; });
+  if(!statusCache[key]) statusCache[key] = fetch(CFG.appsScriptUrl + '?contract=' + encodeURIComponent(n) + (code ? '&code=' + encodeURIComponent(code) : '&lite=1')).then(r => r.json()).catch(e => { delete statusCache[key]; throw e; });
   return statusCache[key];
 }
 function statusError(d){
@@ -658,11 +661,13 @@ function schedHTML(d){
 async function loadSummary(){
   const box = $('#sumRes'); if(!HAS('#sumRes')) return;
   const {n, code} = creds();
-  if(!n || code.length !== 6){ box.innerHTML = ''; return; }
+  if(!n || (code.length !== 6 && code.length !== 0)){ box.innerHTML = ''; return; }
   if(!CFG.appsScriptUrl){ box.innerHTML = `<div class="note">${L('Онлайн-проверку мы пока подключаем. Статус подскажет менеджер в WhatsApp.','Онлайн текшерүүнү азыр туташтырып жатабыз. Абалын менеджер WhatsAppта айтат.')}</div>`; return; }
   box.innerHTML = `<div class="note">${L('Ищем ваш договор…','Келишимиңизди издеп жатабыз…')}</div>`;
   let d; try{ d = await fetchStatus(); }catch(e){ box.innerHTML = `<div class="note err">${L('Не получилось загрузить. Попробуйте чуть позже.','Жүктөлгөн жок. Бир аздан кийин кайталаңыз.')}</div>`; return; }
-  if(!d.ok){ box.innerHTML = `<div class="note err">${esc(statusError(d))}</div>`; return; }
+  if(!d.ok){ box.innerHTML = `<div class="note err">${esc(d.error === 'not_found' && !code ? L('Договор с таким номером не найден. Проверьте номер.','Мындай номердеги келишим табылган жок. Номерди текшериңиз.') : statusError(d))}</div>`; return; }
+  if(code && $('#sRemember').checked) lsSet('ot_cab', JSON.stringify({n, code}));
+  $('#sOut').classList.toggle('hidden', !lsGet('ot_cab'));
   const idx = Math.max(0, STEPS.indexOf(d.status)), pl = schedPlan(d);
   const dots = STEPS.map((x, i) => `<li class="${i < idx ? 'done' : i === idx ? 'cur' : ''}"><span>${esc(L(x, STEPS_KY[i]))}</span></li>`).join('');
   let act;
@@ -675,10 +680,13 @@ async function loadSummary(){
     <ol class="stepper">${dots}</ol>
     ${finHTML(d)}${nextPay}
     ${d.comment ? `<div class="note info" style="margin:0 0 14px"><b>${L('Сообщение менеджера','Менеджердин билдирүүсү')}:</b> ${esc(d.comment)}</div>` : ''}
-    <a class="btn btn-y" href="${act[0]}" data-sumgo><i class="ti ${act[1]}" aria-hidden="true"></i>${act[2]}</a>
+    ${d.lite ? paysTable(d) + `<div class="note info" style="margin:14px 0 0">${L('Вы видите только оплаты. Чтобы отправить квитанцию и увидеть данные тура, введите код клиента из договора.','Сиз төлөмдөрдү гана көрүп жатасыз. Квитанция жөнөтүү жана тур маалыматын көрүү үчүн келишимдеги кардардын кодун жазыңыз.')}</div>` : `<a class="btn btn-y" href="${act[0]}" data-sumgo><i class="ti ${act[1]}" aria-hidden="true"></i>${act[2]}</a>`}
   </div>`;
 }
-$('#sShow').onclick = () => { statusCache = {}; loadSummary(); if($('#cNum').value) loadTour(); loadPays(); };
+$('#sShow').onclick = () => { statusCache = {}; loadSummary(); if(creds().code.length === 6){ if($('#cNum').value) loadTour(); loadPays(); } };
+$('#sOut').onclick = () => { try{ localStorage.removeItem('ot_cab'); }catch(e){} [...numInputs, ...codeInputs].forEach(i => i.value = ''); $('#sRemember').checked = false; statusCache = {}; remote = null; $('#sumRes').innerHTML = ''; $('#sOut').classList.add('hidden'); renderPays(); };
+$('#sRemember').onchange = () => { if(!$('#sRemember').checked){ try{ localStorage.removeItem('ot_cab'); }catch(e){} $('#sOut').classList.add('hidden'); } };
+$('#sForgot').onclick = () => { const {n} = creds(); openWA(L('Здравствуйте! Я забыл(а) код клиента к договору.','Саламатсызбы! Келишимдин кардар кодун унутуп калдым.') + (n ? ' ' + L('Номер договора','Келишимдин номери') + ': ' + n : ''), 'forgot_code'); };
 $('#sCode').addEventListener('input', () => { if($('#sCode').value.length === 6 && $('#sNum').value.trim()) $('#sShow').click(); });
 document.addEventListener('click', e => { const a = e.target.closest('[data-sumgo]'); if(!a) return; e.preventDefault(); const el = document.querySelector(a.getAttribute('href')); if(el) el.scrollIntoView({behavior:'smooth'}); });
 function sizeText(b){ return b > 1048576 ? (b/1048576).toFixed(1).replace('.',',') + ' МБ' : Math.max(1, Math.round(b/1024)) + ' КБ'; }
@@ -687,9 +695,13 @@ function renderPays(){
   if(!CFG.appsScriptUrl){ box.innerHTML = `<div class="note info">${L('Подтверждённые оплаты появятся здесь после подключения онлайн-проверки. Сейчас статус оплаты подтвердит менеджер в WhatsApp.','Ырасталган төлөмдөр онлайн текшерүү туташтырылгандан кийин бул жерде көрүнөт. Азырынча төлөмдүн абалын менеджер WhatsApp аркылуу ырастайт.')}</div>`; return; }
   if(!remote){ box.innerHTML = `<p class="tiny" style="margin:0">${L('Введите номер договора и код — здесь появятся ваши оплаты и отправленные квитанции.','Келишимдин номерин жана кодду жазыңыз — бул жерде төлөмдөрүңүз жана жөнөтүлгөн квитанциялар көрүнөт.')}</p>`; return; }
   if(!remote.ok){ box.innerHTML = `<div class="note err">${esc(statusError(remote))}</div>`; return; }
+  box.innerHTML = finHTML(remote) + schedHTML(remote) + paysTable(remote);
+}
+const PURPOSE_KY = {'Предоплата':'Алдын ала төлөм','Доплата':'Кошумча төлөм','Полная оплата':'Толук төлөм','Виза':'Виза','Страховка':'Камсыздандыруу','Другое':'Башка'};
+function paysTable(d){
   const ok = `<span class="pay-ok">✓ ${L('Оплата получена','Төлөм алынды')}</span>`, wait = `<span class="pay-wait">${L('На проверке','Текшерилүүдө')}</span>`;
-  const rows = remote.payments.map(p => `<tr><td>${esc(dmy(p.date) || '—')}</td><td style="text-align:left;font-weight:600">${esc(money(p.amount, p.cur))}</td><td>${p.status === 'confirmed' ? ok : wait}</td></tr>`).join('');
-  box.innerHTML = finHTML(remote) + schedHTML(remote) + (rows ? `<h4 class="schedh">${L('Ваши оплаты','Сиздин төлөмдөр')}</h4>` +  `<table class="rates"><tr><th>${L('Дата','Күнү')}</th><th>${L('Сумма','Сумма')}</th><th style="text-align:right">${L('Статус','Абалы')}</th></tr>${rows}</table>` : `<p class="tiny" style="margin:0">${L('По этому договору пока нет оплат.','Бул келишим боюнча азырынча төлөмдөр жок.')}</p>`);
+  const rows = (d.payments || []).map(p => `<tr><td>${esc(dmy(p.date) || '—')}</td><td style="text-align:left;font-weight:600">${esc(money(p.amount, p.cur))}${p.purpose ? `<br><small style="font-weight:500;color:var(--mu)">${esc(L(p.purpose, PURPOSE_KY[p.purpose] || p.purpose))}</small>` : ''}</td><td>${p.status === 'confirmed' ? ok : wait}</td></tr>`).join('');
+  return rows ? `<h4 class="schedh">${L('Ваши оплаты','Сиздин төлөмдөр')}</h4><table class="rates"><tr><th>${L('Дата','Күнү')}</th><th>${L('Сумма и за что','Сумма жана эмне үчүн')}</th><th style="text-align:right">${L('Статус','Абалы')}</th></tr>${rows}</table>` : `<p class="tiny" style="margin:0">${L('По этому договору пока нет оплат.','Бул келишим боюнча азырынча төлөмдөр жок.')}</p>`;
 }
 async function loadPays(){
   remote = null;
@@ -730,39 +742,102 @@ $('#rSend').onclick = async () => {
     // Квитанции (по решению агентства) уходят без шифрования: так их фото приходит менеджеру в Telegram.
     // Паспорт и договор по-прежнему шифруются (encryptAll).
     const files = await plainReceipts(rFiles);
-    await sendToScript({type:'receipt', contract:n, code, amount, currency:$('#rCur').value, payDate:$('#rDate').value, consent:true, keyId: await uploadKeyId(), files});
+    await sendToScript({type:'receipt', contract:n, code, amount, currency:$('#rCur').value, payDate:$('#rDate').value, purpose:$('#rFor').value, consent:true, keyId: await uploadKeyId(), files});
     rFiles = []; renderRList(); $('#rAmount').value = ''; statusCache = {}; loadPays(); loadSummary(); track('receipt_sent');
     showNote(rMsg, L('Квитанция отправлена ✅ Менеджер проверит оплату и подтвердит её.','Квитанция жөнөтүлдү ✅ Менеджер төлөмдү текшерип, ырастайт.'), 'ok');
   }catch(err){ showNote(rMsg, sendError(err), 'err'); }
   finally{ btn.disabled = false; }
 };
 function fileToCanvas(file, max=1800){ return new Promise((ok, fail) => { const img = new Image(), url = URL.createObjectURL(file); img.onload = () => { const k = Math.min(1, max / Math.max(img.width, img.height)); const c = document.createElement('canvas'); c.width = img.width*k; c.height = img.height*k; c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url); ok(c); }; img.onerror = () => fail(new Error(L('не удалось открыть фото','сүрөттү ачуу мүмкүн болгон жок'))); img.src = url; }); }
-const fixNum = s => s.replace(/[OQD]/g,'0').replace(/[IL]/g,'1').replace(/Z/g,'2').replace(/S/g,'5').replace(/B/g,'8').replace(/G/g,'6');
-function mrzDate(s, birth){ s = fixNum(s); if(!/^\d{6}$/.test(s)) return ''; let y = +s.slice(0,2); const nowY = new Date().getFullYear() % 100; y = birth ? (y > nowY ? 1900+y : 2000+y) : 2000+y; return `${s.slice(4,6)}.${s.slice(2,4)}.${y}`; }
+/* ===== Чтение паспорта / ID-карты / скриншота «Түндүк» =====
+   1) ищем машиночитаемую зону (MRZ): загранпаспорт (2 строки по 44) или ID-карта (3 строки по 30);
+      пробуем низ снимка и весь снимок, при неудаче — повороты (фото «боком»); проверяем контрольные цифры.
+   2) нет MRZ (скриншот Түндүк, где только текст) — читаем русский/кыргызский текст и ищем поля по подписям. */
+const fixNum = s => s.replace(/[OQDU]/g,'0').replace(/[IL|]/g,'1').replace(/Z/g,'2').replace(/S/g,'5').replace(/B/g,'8').replace(/G/g,'6').replace(/T/g,'7');
+const fixAlpha = s => s.replace(/0/g,'O').replace(/1/g,'I').replace(/2/g,'Z').replace(/5/g,'S').replace(/8/g,'B').replace(/6/g,'G');
+function mrzDate(s, birth){ s = fixNum(s); if(!/^\d{6}$/.test(s)) return ''; let y = +s.slice(0,2); const nowY = new Date().getFullYear() % 100; y = birth ? (y > nowY ? 1900+y : 2000+y) : 2000+y; const m = +s.slice(2,4), d = +s.slice(4,6); if(m < 1 || m > 12 || d < 1 || d > 31) return ''; return `${s.slice(4,6)}.${s.slice(2,4)}.${y}`; }
+function mrzCheck(s){ const w = [7,3,1]; let t = 0; for(let i = 0; i < s.length; i++){ const c = s[i]; const v = c === '<' ? 0 : /\d/.test(c) ? +c : c.charCodeAt(0) - 55; t += v * w[i % 3]; } return String(t % 10); }
+function mrzNames(s){ const p = s.replace(/<+$/,'').split('<<'); const cl = x => fixAlpha(x || '').replace(/</g,' ').replace(/[^A-Z ]/g,'').replace(/\s+/g,' ').trim(); return { surname: cl(p[0]), name: cl(p[1]) }; }
 function parseMRZ(text){
-  const lines = text.split('\n').map(l => l.replace(/\s/g,'').toUpperCase()).filter(l => l.length >= 30 && l.includes('<'));
-  if(lines.length < 2) return null;
-  const l1 = lines[lines.length-2].padEnd(44,'<'), l2 = lines[lines.length-1].padEnd(44,'<');
-  if(l1[0] !== 'P') return null;
-  const names = l1.slice(5).split('<<');
-  return { surname:(names[0]||'').replace(/</g,' ').trim(), name:(names[1]||'').replace(/</g,' ').trim(), pass:l2.slice(0,9).replace(/</g,''), nat:l2.slice(10,13).replace(/</g,''), birth:mrzDate(l2.slice(13,19), true), exp:mrzDate(l2.slice(21,27), false) };
+  const lines = text.split('\n').map(l => l.toUpperCase().replace(/[«‹(\[{]/g,'<').replace(/\s/g,'').replace(/[^A-Z0-9<]/g,'')).filter(l => l.length >= 26);
+  let best = null;
+  const take = r => { if(r && (!best || r.score > best.score)) best = r; };
+  for(let i = 0; i + 1 < lines.length; i++){
+    // загранпаспорт: 2 строки по 44
+    const a = lines[i], b = lines[i+1];
+    if(a.length >= 38 && b.length >= 38 && /^[PFR]/.test(a) && /</.test(a)){
+      const l1 = ('P' + a.slice(1)).padEnd(44,'<').slice(0,44), l2 = b.padEnd(44,'<').slice(0,44);
+      const num = l2.slice(0,9), bd = fixNum(l2.slice(13,19)), ex = fixNum(l2.slice(21,27));
+      const score = (mrzCheck(num) === fixNum(l2[9]) ? 1 : 0) + (mrzCheck(bd) === fixNum(l2[19]) ? 1 : 0) + (mrzCheck(ex) === fixNum(l2[27]) ? 1 : 0);
+      const n = mrzNames(l1.slice(5)), birth = mrzDate(bd, true);
+      if(n.surname && birth) take({ score: score + 1, surname: n.surname, name: n.name, pass: num.replace(/</g,''), nat: fixAlpha(l2.slice(10,13)).replace(/</g,''), birth, exp: mrzDate(ex, false) });
+    }
+    // ID-карта: 3 строки по 30
+    const c = lines[i+2];
+    if(c && a.length >= 26 && b.length >= 26 && c.length >= 20 && /^[IAC]/.test(a) && /</.test(c)){
+      const l1 = a.padEnd(30,'<').slice(0,30), l2 = b.padEnd(30,'<').slice(0,30), l3 = c.padEnd(30,'<').slice(0,30);
+      const num = l1.slice(5,14), bd = fixNum(l2.slice(0,6)), ex = fixNum(l2.slice(8,14));
+      const score = (mrzCheck(num) === fixNum(l1[14]) ? 1 : 0) + (mrzCheck(bd) === fixNum(l2[6]) ? 1 : 0) + (mrzCheck(ex) === fixNum(l2[14]) ? 1 : 0);
+      const n = mrzNames(l3), birth = mrzDate(bd, true);
+      if(n.surname && birth) take({ score, surname: n.surname, name: n.name, pass: num.replace(/</g,''), nat: fixAlpha(l2.slice(15,18)).replace(/</g,''), birth, exp: mrzDate(ex, false) });
+    }
+  }
+  return best;
 }
-async function ocr(canvas){ const worker = await Tesseract.createWorker('eng', 1, {workerPath:'vendor/tesseract/worker.min.js', corePath:'vendor/tesseract/core', langPath:'vendor/tesseract/lang', workerBlobURL:false}); await worker.setParameters({tessedit_char_whitelist:'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789<'}); const {data:{text}} = await worker.recognize(canvas); await worker.terminate(); return text; }
+/* Скриншот Түндүк / ID-карта без MRZ: ищем значения после подписей */
+/* «ID1234567»: тесеракт часто читает ID как 10 или 1D */
+function docNo(raw){ const v = String(raw || '').toUpperCase().replace(/[\s№-]/g,''); if(/^(ID|AC|AN|PE)\d{7}$/.test(v)) return v; if(/^[I1L|][D0O]\d{7}$/.test(v)) return 'ID' + v.slice(2); if(/^A[CN]\d{7}$/.test(v)) return v; return ''; }
+function parseFields(text){
+  const lines = text.split('\n').map(l => l.replace(/\s+/g,' ').trim()).filter(Boolean);
+  const after = re => { for(let i = 0; i < lines.length; i++){ if(re.test(lines[i])){ const rest = lines[i].replace(re,'').replace(/^[\s:/.-]+/,'').trim(); if(rest.length > 1 && !/[a-zа-я]{3,}\s*\/|:$/.test(rest)) return rest; if(lines[i+1]) return lines[i+1]; } } return ''; };
+  const dates = (text.match(/\b\d{2}[.\/-]\d{2}[.\/-]\d{4}\b/g) || []).map(d => d.replace(/[\/-]/g,'.'));
+  const word = s => (s.match(/[A-ZА-ЯЁӨҮҢ][A-ZА-ЯЁӨҮҢa-zа-яёөүң-]+/) || [''])[0].toUpperCase();
+  const r = {
+    surname: word(after(/фамили[яы]с?ы?|surname/i)),
+    name: word(after(/^(имя|аты|given names?|name)(?=$|[\s:\/])/i)),
+    pass: docNo(after(/номер документа|документтин номери|document no|паспорт №|№ документа/i)) || docNo((text.toUpperCase().replace(/\s/g,'').match(/(?:ID|AC|AN|PE|[I1][D0])\d{7}/) || [''])[0]),
+    birth: (after(/дата рождения|туулган|date of birth/i).match(/\d{2}[.\/-]\d{2}[.\/-]\d{4}/) || [dates[0] || ''])[0].replace(/[\/-]/g,'.'),
+    exp: (after(/срок действия|жарактуу|date of expiry|действителен до/i).match(/\d{2}[.\/-]\d{2}[.\/-]\d{4}/) || [dates.length > 1 ? dates[dates.length-1] : ''])[0].replace(/[\/-]/g,'.'),
+    nat: /KGZ|кыргыз|кырг/i.test(text) ? 'KGZ' : ''
+  };
+  return (r.surname && (r.birth || r.pass)) ? r : null;
+}
+function rotCanvas(src, deg){ if(!deg) return src; const c = document.createElement('canvas'), s = deg % 180 !== 0; c.width = s ? src.height : src.width; c.height = s ? src.width : src.height; const g = c.getContext('2d'); g.translate(c.width/2, c.height/2); g.rotate(deg * Math.PI / 180); g.drawImage(src, -src.width/2, -src.height/2); return c; }
+function cropCanvas(src, fromY){ const c = document.createElement('canvas'), top = Math.floor(src.height * fromY); c.width = src.width; c.height = src.height - top; c.getContext('2d').drawImage(src, 0, top, src.width, c.height, 0, 0, c.width, c.height); return c; }
+/* серый + растяжка контраста: тесеракту так легче */
+function prep(src){ const c = document.createElement('canvas'); c.width = src.width; c.height = src.height; const g = c.getContext('2d'); g.drawImage(src, 0, 0); const im = g.getImageData(0, 0, c.width, c.height), d = im.data; let lo = 255, hi = 0; const L = new Uint8ClampedArray(d.length / 4);
+  for(let i = 0, j = 0; i < d.length; i += 4, j++){ const v = (d[i]*0.3 + d[i+1]*0.59 + d[i+2]*0.11) | 0; L[j] = v; }
+  const hist = new Array(256).fill(0); L.forEach(v => hist[v]++); let acc = 0; const n = L.length; for(let v = 0; v < 256; v++){ acc += hist[v]; if(acc > n * 0.02 && lo === 255) lo = v; if(acc > n * 0.98){ hi = v; break; } }
+  const k = 255 / Math.max(1, hi - lo); for(let i = 0, j = 0; i < d.length; i += 4, j++){ const v = Math.max(0, Math.min(255, (L[j] - lo) * k)); d[i] = d[i+1] = d[i+2] = v; } g.putImageData(im, 0, 0); return c; }
+let ocrW = null;
+async function ocrWorker(langs){ if(ocrW && ocrW.langs === langs) return ocrW.w; if(ocrW) await ocrW.w.terminate(); const w = await Tesseract.createWorker(langs, 1, {workerPath:'vendor/tesseract/worker.min.js', corePath:'vendor/tesseract/core', langPath:'vendor/tesseract/lang', workerBlobURL:false}); ocrW = {w, langs}; return w; }
+async function ocrMRZ(canvas){ const w = await ocrWorker('eng'); await w.setParameters({tessedit_char_whitelist:'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789<', tessedit_pageseg_mode:'6'}); return (await w.recognize(canvas)).data.text; }
+async function ocrText(canvas){ const w = await ocrWorker('rus+eng'); await w.setParameters({tessedit_char_whitelist:'', tessedit_pageseg_mode:'3'}); return (await w.recognize(canvas)).data.text; }
+async function readDocument(file, step){
+  const base = prep(await fileToCanvas(file, 2400));
+  for(const deg of [0, 90, 270, 180]){
+    const c = rotCanvas(base, deg);
+    step(deg ? L('Пробуем повернуть снимок…','Сүрөттү буруп көрөбүз…') : null);
+    for(const part of [cropCanvas(c, 0.55), cropCanvas(c, 0.3), c]){ const m = parseMRZ(await ocrMRZ(part)); if(m && m.score >= 1) return m; }
+    // фото с телефона часто без контрольных цифр по одной части — берём лучший вариант с полного кадра
+    const any = parseMRZ(await ocrMRZ(c)); if(any) return any;
+  }
+  step(L('Ищем данные на скриншоте…','Скриншоттон маалымат издеп жатабыз…'));
+  return parseFields(await ocrText(base));
+}
 $('#cFile').addEventListener('change', async e => {
   const f = e.target.files[0]; if(!f) return;
-  cOcr.classList.remove('hidden'); showNote(cOcr, L('Читаем данные с фото… Это займёт 10–30 секунд.','Сүрөттөн маалыматтарды окуп жатабыз… Бул 10–30 секунд убакыт алат.'));
+  cOcr.classList.remove('hidden'); showNote(cOcr, L('Читаем данные с фото… Это займёт 10–40 секунд.','Сүрөттөн маалыматтарды окуп жатабыз… Бул 10–40 секунд убакыт алат.'));
   try{
-    const canvas = await fileToCanvas(f);
-    passportJpeg = canvas.toDataURL('image/jpeg', 0.8).split(',')[1];
+    passportJpeg = (await fileToCanvas(f)).toDataURL('image/jpeg', 0.8).split(',')[1];
     await loadScript('vendor/tesseract/tesseract.min.js');
-    const crop = document.createElement('canvas'), top = Math.floor(canvas.height*0.6);
-    crop.width = canvas.width; crop.height = canvas.height - top;
-    crop.getContext('2d').drawImage(canvas, 0, top, canvas.width, crop.height, 0, 0, crop.width, crop.height);
-    let m = parseMRZ(await ocr(crop)); if(!m) m = parseMRZ(await ocr(canvas));
-    if(!m){ showNote(cOcr, L('Не получилось прочитать фото. Заполните поля вручную или попробуйте снимок почётче.','Сүрөттү окуй алган жокпуз. Талааларды кол менен толтуруңуз же тагыраак сүрөткө тартып көрүңүз.'), 'err'); return; }
-    $('#cSurname').value = m.surname; $('#cName').value = m.name; $('#cPass').value = m.pass; $('#cBirth').value = m.birth; $('#cExp').value = m.exp; $('#cNat').value = m.nat;
-    showNote(cOcr, L('Готово! Проверьте данные — программа может ошибиться — и допишите адрес и телефон.','Даяр! Маалыматтарды текшериңиз — программа жаңылышы мүмкүн — жана дарек менен телефонду кошуп жазыңыз.'), 'ok');
+    const m = await readDocument(f, t => { if(t) showNote(cOcr, t); });
+    if(!m){ showNote(cOcr, L('Не получилось прочитать снимок. Заполните поля вручную или загрузите фото почётче: разворот паспорта целиком, без бликов, или скриншот из «Түндүк».','Сүрөттү окуй алган жокпуз. Талааларды кол менен толтуруңуз же тагыраак сүрөт жүктөңүз: паспорттун ачылышы толугу менен, жаркылдабай, же «Түндүк» скриншоту.'), 'err'); return; }
+    const set = (id, v) => { if(v) $(id).value = v; };
+    set('#cSurname', m.surname); set('#cName', m.name); set('#cPass', m.pass); set('#cBirth', m.birth); set('#cExp', m.exp); set('#cNat', m.nat);
+    showNote(cOcr, L('Готово! Проверьте данные — программа может ошибиться — и допишите недостающее.','Даяр! Маалыматтарды текшериңиз — программа жаңылышы мүмкүн — жана жетишпегенин толуктаңыз.'), 'ok');
   }catch(err){ showNote(cOcr, L('Не получилось прочитать фото: ','Сүрөттү окуй алган жокпуз: ') + err.message + L('. Заполните поля вручную.','. Талааларды кол менен толтуруңуз.'), 'err'); }
+  finally{ if(ocrW){ ocrW.w.terminate(); ocrW = null; } }
 });
 function addTourist(){
   if(OT.querySelectorAll('.grow').length >= 8) return;
@@ -1047,7 +1122,7 @@ function setLang(l, first){
 setLang(LANG, true);
 mountVideo($('#aboutVideo'), CFG.aboutVideo); mountVideo($('#creditVideo'), CFG.creditVideo); mountVideo($('#bankVideo'), CFG.bankVideo); mountVideo($('#companyVideo'), CFG.companyVideo);
 hoursBar(); renderQR();
-if(PAGE === 'cabinet'){ loadSummary(); if(['#contract','#trip','#payPanel'].includes(location.hash)) openClient(location.hash.slice(1)); else $('#clientZone').classList.remove('hidden'); if($('#cNum').value) loadTour(); if($('#rNum').value) loadPays(); }
+if(PAGE === 'cabinet'){ if(!creds().n){ try{ const m = JSON.parse(lsGet('ot_cab') || 'null'); if(m && m.n && /^\d{6}$/.test(m.code)){ numInputs.forEach(i => i.value = m.n); codeInputs.forEach(i => i.value = m.code); $('#sRemember').checked = true; } }catch(e){} } loadSummary(); if(['#contract','#trip','#payPanel'].includes(location.hash)) openClient(location.hash.slice(1)); else $('#clientZone').classList.remove('hidden'); if($('#cNum').value) loadTour(); if($('#rNum').value) loadPays(); }
 zoneOpen = true; requestAnimationFrame(sizeSig);
 /* Кабинет: подсвечиваем вкладку того раздела, который сейчас на экране */
 if(PAGE === 'cabinet' && 'IntersectionObserver' in window){

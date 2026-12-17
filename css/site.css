@@ -434,3 +434,10 @@ html:has(body[data-page="cabinet"]){scroll-padding-top:140px}
 #ot.live .mbar .btn:not(#z){font-size:14px;gap:6px}
 #ot .tc-more{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:10px;text-decoration:none;color:inherit;background:var(--y);min-height:200px}
 #ot .tc-more h3{margin:0}#ot .tc-more p{margin:0}
+#ot .hero-cab{display:flex;align-items:center;gap:14px;max-width:560px;margin:14px 0 0;padding:14px 18px;background:#fff;border:2px solid var(--y,#FFD500);border-radius:16px;color:inherit;text-decoration:none;box-shadow:0 6px 20px rgba(14,40,80,.08);transition:transform .15s,box-shadow .15s}
+#ot .hero-cab:hover{transform:translateY(-1px);box-shadow:0 10px 26px rgba(14,40,80,.14)}
+#ot .hero-cab>.ti:first-child{font-size:26px;flex:none;width:44px;height:44px;display:grid;place-items:center;border-radius:12px;background:var(--y,#FFD500)}
+#ot .hero-cab span{display:flex;flex-direction:column;flex:1;min-width:0}
+#ot .hero-cab b{font-size:16px}
+#ot .hero-cab small{color:var(--mu);font-weight:500}
+#ot .hero-cab>.ti:last-child{font-size:20px;color:var(--mu)}
