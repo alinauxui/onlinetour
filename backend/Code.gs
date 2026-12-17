@@ -769,6 +769,7 @@ function backupFolder_() {
 }
 
 function weeklyBackup() {
+  ensureBackupTrigger_();                       // первый запуск из редактора сам включает еженедельное расписание
   var ss = SpreadsheetApp.getActive(), folder = backupFolder_();
   var stamp = Utilities.formatDate(new Date(), 'Asia/Bishkek', 'yyyy-MM-dd HH-mm');
   var copy = DriveApp.getFileById(ss.getId()).makeCopy('Бэкап ' + stamp + ' — ' + ss.getName(), folder);
